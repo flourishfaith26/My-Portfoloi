@@ -1,0 +1,1995 @@
+/* Win11 Design System Variables */
+:root {
+    --win-bg: rgba(32, 32, 32, 0.85);
+    --win-bg-hover: rgba(255, 255, 255, 0.08);
+    --win-bg-active: rgba(255, 255, 255, 0.12);
+    --win-accent: #0078D4;
+    --win-radius: 8px;
+    --win-font: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    --win-blur: 20px;
+    --win-border: rgba(255, 255, 255, 0.1);
+    --win-text: #ffffff;
+    --win-text-secondary: rgba(255, 255, 255, 0.7);
+    --win-taskbar-bg: rgba(32, 32, 32, 0.85);
+    --win-window-bg: rgba(32, 32, 32, 0.9);
+    --win-input-bg: rgba(0, 0, 0, 0.4);
+    --win-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --win-hover: rgba(255,255,255,0.08);
+    --win-titlebar: transparent;
+}
+
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+}
+
+/* Global Styles */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--win-font);
+    background-color: #000;
+    color: var(--win-text);
+    overflow: hidden; /* Prevent scrolling, strict 100vh environment */
+    transition: color 0.2s ease;
+}
+
+/* Override utility classes for light mode */
+.theme-light .text-white { color: var(--win-text) !important; }
+.theme-light .text-white-50 { color: rgba(0, 0, 0, 0.6) !important; }
+.theme-light .border-secondary { border-color: rgba(0, 0, 0, 0.1) !important; }
+.theme-light .dropdown-divider { border-color: rgba(0, 0, 0, 0.1) !important; }
+.theme-light .btn-dark { background-color: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.1); color: #000; }
+.theme-light .btn-dark:hover { background-color: rgba(0, 0, 0, 0.1); }
+.theme-light .btn-outline-light { color: #000 !important; border-color: rgba(0, 0, 0, 0.2) !important; }
+.theme-light .btn-outline-light:hover { background-color: rgba(0, 0, 0, 0.05) !important; }
+.theme-light .bg-dark { background-color: rgba(240, 240, 240, 0.9) !important; }
+.theme-light .form-select, .theme-light .form-control { background-color: rgba(255, 255, 255, 0.5) !important; color: #000 !important; border-color: rgba(0, 0, 0, 0.2) !important; }
+.notif-card { background: var(--win-bg-hover) !important; border: 1px solid var(--win-border); }
+#alt-tab-overlay { background: var(--win-window-bg) !important; }
+
+/* Boot Loader */
+.loader-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-left-color: var(--win-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+/* Custom Selection */
+::selection {
+    background-color: var(--win-accent);
+    color: #fff;
+}
+
+/* Frosted Glass Utilities */
+.win-glass {
+    background-color: var(--win-window-bg);
+    backdrop-filter: blur(var(--win-blur));
+    -webkit-backdrop-filter: blur(var(--win-blur));
+    border: 1px solid var(--win-border);
+}
+
+/* -------------------------------------
+   1. LOCK SCREEN
+---------------------------------------- */
+#lock-screen {
+    background: #0078D4 no-repeat center center;
+    background-size: cover;
+    transition: transform 0.6s cubic-bezier(0.83, 0, 0.17, 1), opacity 0.5s ease;
+    transform: translateZ(0);
+    z-index: 9990; /* High z-index to cover desktop and icons, below boot screen (9999) */
+    /* Extra blur applied directly to lock screen over wallpaper */
+}
+
+#lock-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    background-color: rgba(0, 0, 0, 0.2);
+    z-index: -1;
+}
+
+#lock-screen.unlocked {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lock-hint {
+    animation: pulse 2s infinite ease-in-out;
+    cursor: pointer;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* -------------------------------------
+   2. DESKTOP & ICONS
+---------------------------------------- */
+#desktop {
+    background: #0078D4 no-repeat center center;
+    background-size: cover;
+}
+
+.desktop-icons-container {
+    width: 100%;
+}
+
+.desktop-icon {
+  position: absolute;
+  width: 80px;           /* slightly smaller than cell for breathing room */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 120ms ease;
+  z-index: 10;           /* base z-index for all icons */
+  box-sizing: border-box;
+}
+
+.desktop-icon .icon-image,
+.desktop-icon .icon-img {
+  font-size: 36px;
+  line-height: 1;
+  pointer-events: none;  /* CRITICAL — prevents image from intercepting drag */
+}
+
+.desktop-icon .icon-label {
+  font-size: 11px;
+  color: #fff;
+  text-align: center;
+  line-height: 1.3;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  pointer-events: none;  /* CRITICAL — prevents label from intercepting drag */
+}
+
+/* Selected state */
+.desktop-icon.selected {
+  background: rgba(0, 120, 212, 0.35) !important;
+  outline: 1px solid rgba(0, 120, 212, 0.7) !important;
+}
+
+/* Hover state (only when not dragging) */
+.desktop-icon:hover:not(.dragging) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* The icon being dragged */
+.desktop-icon.dragging {
+  opacity: 0.5 !important; /* ghost effect — original stays, clone follows cursor */
+  z-index: 10;           /* keep original at base z-index */
+  pointer-events: none;  /* CRITICAL — dragging icon cannot block drop detection */
+  transition: none !important; /* no transition while source is ghosted */
+}
+
+/* Cell highlight when drag is hovering over it */
+.grid-cell-highlight {
+  position: absolute;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 5;            /* below icons */
+  transition: opacity 80ms ease;
+  opacity: 0;
+}
+
+.grid-cell-highlight.valid {
+  background: rgba(0, 120, 212, 0.2);
+  outline: 1px solid rgba(0, 120, 212, 0.5);
+}
+
+.grid-cell-highlight.invalid {
+  background: rgba(209, 52, 56, 0.2);
+  outline: 1px solid rgba(209, 52, 56, 0.5);
+}
+
+/* Prevent text selection during drag */
+body.is-dragging-icon * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+
+.text-shadow {
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Fluent Icon Styles & Micro-animations */
+.fluent-icon {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), filter 0.25s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Context-Specific Sizing */
+.desktop-icon .fluent-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.taskbar-btn .fluent-icon,
+.pinned-app .fluent-icon,
+.taskbar-icon .fluent-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.start-icon .fluent-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.search-result-item .fluent-icon,
+.rec-item .fluent-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.win-titlebar-icon .fluent-icon {
+    width: 16px;
+    height: 16px;
+    filter: none !important;
+    transform: none !important;
+}
+
+/* Desktop Icon Micro-animations */
+.desktop-icon:hover .fluent-icon {
+    transform: scale(1.1) translateY(-2px);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.desktop-icon:active .fluent-icon {
+    transform: scale(0.95);
+}
+
+/* Taskbar Pinned/Dynamic App Micro-animations */
+.taskbar-btn:hover .fluent-icon,
+.pinned-app:hover .fluent-icon,
+.taskbar-icon:hover .fluent-icon {
+    transform: scale(1.1);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+.taskbar-btn:active .fluent-icon,
+.pinned-app:active .fluent-icon,
+.taskbar-icon:active .fluent-icon {
+    transform: scale(0.85);
+}
+
+/* Start Menu Pinned App Micro-animations */
+.start-icon:hover .fluent-icon {
+    transform: scale(1.1);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+}
+
+.start-icon:active .fluent-icon {
+    transform: scale(0.9);
+}
+
+
+
+/* Custom Context Menu */
+#context-menu {
+    width: 250px;
+    z-index: 1050; /* Above icons, below taskbar modals if needed */
+}
+
+.context-item {
+    cursor: default;
+    transition: background-color 0.1s ease;
+    font-size: 0.85rem;
+    position: relative; /* CRITICAL — allows absolute positioning of submenus */
+}
+
+/* Context Menu Submenus */
+.submenu {
+    display: none;
+}
+
+.context-item:hover > .submenu {
+    display: block;
+}
+
+
+.context-item:hover {
+    background-color: var(--win-bg-hover);
+}
+
+/* -------------------------------------
+   3. TASKBAR
+---------------------------------------- */
+#taskbar {
+    height: 48px;
+    border-top: 1px solid var(--win-border);
+    background-color: var(--win-taskbar-bg);
+    backdrop-filter: blur(var(--win-blur));
+    transform: translateZ(0);
+}
+
+.taskbar-icon {
+    width: 40px;
+    height: 40px;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.taskbar-icon:hover {
+    background-color: var(--win-bg-hover);
+}
+
+.taskbar-icon:active {
+    transform: scale(0.85);
+}
+
+.taskbar-icon.active-app {
+    position: relative;
+    background-color: var(--win-bg-hover);
+}
+
+.taskbar-icon.active-app::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 3px;
+    background-color: var(--win-accent);
+    border-radius: 2px;
+    transition: width 0.2s, background-color 0.2s;
+}
+
+.taskbar-icon.minimized-app::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border-radius: 2px;
+}
+
+.pinned-app {
+    width: 40px; height: 40px;
+    border: none; background: transparent;
+    border-radius: 6px; font-size: 20px;
+    cursor: pointer; position: relative;
+    transition: background 120ms ease, transform 120ms ease;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--win-text);
+}
+.pinned-app:hover { background: var(--win-bg-hover); transform: scale(1.1); }
+.pinned-app.is-open::after {
+    content: ''; position: absolute; bottom: 2px; left: 50%;
+    transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--win-accent);
+}
+.pinned-app.is-active::after { width: 16px; border-radius: 2px; }
+.pinned-app.minimized-app { opacity: 0.6; }
+
+/* Fake tooltip for pinned apps */
+.pinned-app[title]:hover::before {
+    content: attr(title);
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--win-window-bg);
+    backdrop-filter: blur(var(--win-blur));
+    border: 1px solid var(--win-border);
+    color: var(--win-text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 10000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.hover-bg { transition: background 0.15s; }
+.hover-bg:hover { background: var(--win-bg-hover); }
+.cursor-pointer { cursor: pointer; }
+
+.taskbar-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    transition: background-color 0.2s, transform 0.1s;
+    cursor: pointer;
+    position: relative;
+    border: none;
+    background: transparent;
+    color: var(--win-text);
+}
+
+.taskbar-btn:hover {
+    background-color: var(--win-bg-hover);
+}
+
+.taskbar-btn:active {
+    transform: scale(0.85);
+}
+
+#start-btn.active,
+#start-btn:hover {
+    box-shadow: 0 0 12px rgba(0, 120, 212, 0.4);
+    background-color: var(--win-bg-hover);
+}
+
+#start-menu {
+    width: 600px;
+    height: 700px;
+    max-width: 90vw;
+    max-height: 80vh;
+    border-radius: var(--win-radius);
+    z-index: 1000;
+    bottom: 60px;
+    display: none;
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: opacity 0.3s cubic-bezier(0.1, 0.9, 0.2, 1), transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+#start-menu.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.app-dot {
+    position: absolute;
+    bottom: 2px;
+    width: 0;
+    height: 3px;
+    background-color: var(--win-accent);
+    border-radius: 3px;
+    transition: width 0.2s, background-color 0.2s;
+}
+
+.taskbar-icon.is-open .app-dot,
+.pinned-app.is-open .app-dot {
+    width: 6px;
+    background-color: rgba(0, 120, 212, 0.5); /* Dim when open but not active */
+}
+
+.taskbar-icon.is-active .app-dot,
+.pinned-app.is-active .app-dot {
+    width: 16px;
+    background-color: var(--win-accent); /* Solid when active */
+}
+
+.taskbar-icon.minimized-app .app-dot,
+.pinned-app.minimized-app .app-dot {
+    width: 6px;
+    background-color: rgba(255, 255, 255, 0.3); /* Very dim when minimized */
+}
+
+/* Custom Tooltip */
+.win-tooltip {
+    position: absolute;
+    background: var(--win-window-bg);
+    border: 1px solid var(--win-border);
+    backdrop-filter: blur(var(--win-blur));
+    color: var(--win-text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(10px) translateX(-50%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    white-space: nowrap;
+}
+.win-tooltip.show {
+    opacity: 1;
+    transform: translateY(0) translateX(-50%);
+}
+
+.sys-icons span {
+    font-size: 1.1rem;
+    cursor: default;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background-color 0.15s;
+}
+
+.sys-icons span:hover, #taskbar-clock-container:hover {
+    background-color: var(--win-bg-hover);
+}
+
+#taskbar-clock-container {
+    cursor: default;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.15s;
+}
+
+/* -------------------------------------
+   4. START MENU
+---------------------------------------- */
+#start-menu {
+    bottom: 60px; /* Right above taskbar */
+    width: 640px;
+    max-width: 90vw;
+    height: 560px;
+    border: var(--win-border);
+    border-radius: 12px;
+    transition: transform 0.2s ease-out, opacity 0.2s ease;
+    transform: translateX(-50%) translateY(12px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1040;
+}
+
+#start-menu.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.win-input {
+    background-color: var(--win-input-bg);
+    border: var(--win-border);
+    color: var(--win-text) !important;
+}
+
+.win-input:focus {
+    background-color: var(--win-bg-hover);
+    border-color: var(--win-accent);
+    box-shadow: none;
+    color: var(--win-text);
+}
+
+.start-icon, .rec-item {
+    cursor: default;
+    transition: background-color 0.15s ease;
+}
+
+.start-icon:hover, .rec-item:hover {
+    background-color: var(--win-bg-hover);
+}
+
+/* -------------------------------------
+   5. WINDOW MANAGER
+---------------------------------------- */
+.win-window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--win-radius);
+    box-shadow: var(--win-shadow);
+    border: 1px solid var(--win-border);
+    background-color: var(--win-window-bg);
+    backdrop-filter: blur(var(--win-blur));
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.15s ease-out, border-radius 0.2s ease, width 0.2s, height 0.2s;
+    /* By default hidden scale to animate in */
+    transform: scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.win-window.open {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.win-window.minimized {
+    /* Transform is calculated in JS dynamically */
+    opacity: 0;
+    opacity: 0 !important;
+    transform: scale(0.8) translateY(100px) !important;
+    pointer-events: none !important;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out !important;
+}
+
+.win-titlebar {
+    height: 40px;
+    background-color: var(--win-titlebar);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: background-color 0.2s;
+}
+
+.win-titlebar:active, .win-titlebar.dragging {
+    cursor: grabbing !important;
+}
+.win-titlebar:hover {
+    cursor: grab;
+}
+
+/* Dimmer title bar for unfocused windows */
+.win-window:not(.focused) .win-titlebar {
+    background: rgba(40,40,40,0.6) !important;
+}
+.win-window:not(.focused) .win-titlebar-text {
+    opacity: 0.7;
+}
+
+.win-titlebar-icon {
+    font-size: 1.1rem;
+    margin-right: 8px;
+}
+
+.win-titlebar-text {
+    flex-grow: 1;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.win-controls {
+    display: flex;
+    height: 100%;
+}
+
+.win-control-btn {
+    width: 46px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--win-text);
+    font-size: 1rem;
+    transition: background-color 0.1s;
+}
+
+.win-control-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.win-control-btn.close:hover {
+    background-color: #E81123;
+}
+
+.win-content {
+    flex-grow: 1;
+    background-color: var(--win-window-bg);
+    color: var(--win-text);
+    overflow: auto;
+    position: relative;
+}
+
+/* Resize Handles */
+.resize-handle { position: absolute; z-index: 100; }
+.resize-n { top: -4px; left: 8px; right: 8px; height: 8px; cursor: n-resize; }
+.resize-s { bottom: -4px; left: 8px; right: 8px; height: 8px; cursor: s-resize; }
+.resize-e { top: 8px; bottom: 8px; right: -4px; width: 8px; cursor: e-resize; }
+.resize-w { top: 8px; bottom: 8px; left: -4px; width: 8px; cursor: w-resize; }
+.resize-nw { top: -4px; left: -4px; width: 12px; height: 12px; cursor: nw-resize; }
+.resize-ne { top: -4px; right: -4px; width: 12px; height: 12px; cursor: ne-resize; }
+.resize-sw { bottom: -4px; left: -4px; width: 12px; height: 12px; cursor: sw-resize; }
+.resize-se { bottom: -4px; right: -4px; width: 12px; height: 12px; cursor: se-resize; }
+body.is-resizing * { user-select: none !important; }
+
+/* -------------------------------------
+   6. APP SPECIFIC STYLES
+---------------------------------------- */
+
+/* Custom Scrollbar for all windows */
+.win-content::-webkit-scrollbar, #search-results::-webkit-scrollbar, #notification-list::-webkit-scrollbar { width: 6px; height: 6px; }
+.win-content::-webkit-scrollbar-track, #search-results::-webkit-scrollbar-track, #notification-list::-webkit-scrollbar-track { background: transparent; }
+.win-content::-webkit-scrollbar-thumb, #search-results::-webkit-scrollbar-thumb, #notification-list::-webkit-scrollbar-thumb {
+    background-color: rgba(150, 150, 150, 0.2);
+    border-radius: 3px;
+}
+.win-content::-webkit-scrollbar-thumb:hover, #search-results::-webkit-scrollbar-thumb:hover, #notification-list::-webkit-scrollbar-thumb:hover { background-color: rgba(150, 150, 150, 0.35); }
+
+/* File Explorer (Projects) */
+.folder-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    transition: background 0.2s, transform 0.2s;
+    cursor: pointer;
+}
+.folder-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+.project-detail-panel {
+    background-color: #1a1a1a;
+    border-left: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Settings (About Me) */
+.settings-sidebar {
+    width: 200px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-right: 1px solid rgba(255,255,255,0.1);
+}
+.settings-nav-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    transition: background 0.15s;
+}
+.settings-nav-item:hover { background-color: rgba(255,255,255,0.1); }
+.settings-nav-item.active {
+    background-color: rgba(255,255,255,0.15);
+    border-left: 3px solid var(--win-accent);
+}
+.skill-bar {
+    height: 6px;
+    background-color: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.skill-fill {
+    height: 100%;
+    background-color: var(--win-accent);
+    width: 0%; /* animated in JS */
+    transition: width 1s ease-out;
+}
+
+/* Mail (Contact) */
+.win-toast {
+    background-color: #2b2b2b;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.win-toast.show { transform: translateX(0); }
+
+/* Terminal */
+.terminal-app {
+    background-color: #0c0c0c;
+    color: #cccccc;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+}
+.term-input {
+    background: transparent;
+    border: none;
+    color: #cccccc;
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+    width: 100%;
+}
+.cursor-blink { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Task Manager */
+.tm-tab {
+    padding: 6px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+.tm-tab.active { border-bottom-color: var(--win-accent); }
+.perf-graph {
+    height: 60px;
+    background: linear-gradient(180deg, rgba(0, 120, 212, 0.2) 0%, rgba(0, 120, 212, 0) 100%);
+    border-top: 2px solid var(--win-accent);
+    margin-top: 10px;
+}
+
+/* Gallery Lightbox */
+.gallery-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.gallery-img:hover { transform: scale(1.05); }
+.lightbox {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+}
+.lightbox.show { display: flex; }
+.lightbox-img {
+    max-width: 90%;
+    max-height: 80%;
+    object-fit: contain;
+}
+
+/* -------------------------------------
+   7. TOAST NOTIFICATIONS
+---------------------------------------- */
+#toast-container {
+    position: fixed;
+    bottom: 60px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.win-toast {
+    background-color: var(--win-window-bg);
+    border: var(--win-border);
+    border-radius: var(--win-radius);
+    box-shadow: var(--win-shadow);
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+    pointer-events: auto;
+    color: var(--win-text);
+    padding: 12px 16px;
+    width: 300px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.win-toast.show { transform: translateX(0); opacity: 1; }
+.win-toast.hiding { opacity: 0; transform: translateX(120%); }
+
+/* Popups and Trays */
+.tray-popup {
+    position: absolute;
+    bottom: 60px;
+    right: 10px;
+    width: 320px;
+    background: rgba(32, 32, 32, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    z-index: 1050;
+    transform: translateY(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.1,0.9,0.2,1), opacity 0.2s;
+}
+.tray-popup.show {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* BSOD */
+#bsod {
+    background-color: #0078D4;
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+#bsod.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Start Menu Micro-interactions */
+.start-icon:active, .rec-item:active, .pinned-app:active, .win-control-btn:active {
+    transform: scale(0.96);
+    transition: transform 0.05s;
+}
+.search-result-item:hover { background: rgba(255,255,255,0.1); }
+
+.wallpaper-thumb {
+    height: 100px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+    background-size: cover;
+    background-position: center;
+}
+.wallpaper-thumb:hover { transform: scale(1.05); }
+.wallpaper-thumb.selected { border-color: var(--win-accent); }
+
+/* -------------------------------------
+   8. MOBILE GATE — Desktop Only
+---------------------------------------- */
+
+/* Show the gate on small screens; hide it on desktop */
+#mobile-gate {
+    display: none; /* hidden by default (desktop) */
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Frosted glass dark backdrop */
+.mg-backdrop {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 50%, #0a0a1a 100%);
+    z-index: 0;
+}
+
+/* Animated background particles via pseudo-element */
+.mg-backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(0, 120, 212, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(96, 165, 250, 0.10) 0%, transparent 50%);
+    animation: mgPulse 6s ease-in-out infinite alternate;
+}
+@keyframes mgPulse {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+}
+
+/* Card */
+.mg-card {
+    position: relative;
+    z-index: 1;
+    background: rgba(24, 28, 50, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px 36px 32px;
+    max-width: 420px;
+    width: calc(100% - 40px);
+    text-align: center;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 120, 212, 0.15);
+    animation: mgCardIn 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes mgCardIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Windows logo icon */
+.mg-icon {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    background: rgba(0, 120, 212, 0.12);
+    border: 1px solid rgba(0, 120, 212, 0.3);
+    border-radius: 18px;
+    margin-inline: auto;
+    box-shadow: 0 0 24px rgba(0, 120, 212, 0.2);
+}
+
+/* Title */
+.mg-title {
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+}
+
+/* Body text */
+.mg-body {
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.6;
+    margin: 0 0 24px;
+}
+
+.mg-body strong {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Device row */
+.mg-device-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.mg-device {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mg-device-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.mg-device-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+.mg-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+}
+
+.mg-badge-ok {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.mg-badge-no {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.22);
+}
+
+/* Hint line */
+.mg-hint {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.35);
+    margin: 0;
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+.mg-hint strong {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* Trigger the gate at < 1024px */
+@media (max-width: 1023px) {
+    #mobile-gate {
+        display: flex;
+    }
+    /* Prevent scrolling on the body when gate is visible */
+    body {
+        overflow: hidden !important;
+    }
+}
+
+
+/* -------------------------------------
+   File Explorer & Project Card Styles
+   (moved from js/fileExplorer.js for global consistency)
+---------------------------------------- */
+.fe-action-btn { background: transparent; border: 1px solid transparent; border-radius: 6px; transition: background 0.18s, transform 0.12s; padding: 6px 8px; }
+.fe-action-btn:hover:not(.disabled-btn) { background: rgba(255,255,255,0.04); transform: translateY(-1px); }
+.fe-action-btn.disabled-btn { opacity: 0.5; cursor: not-allowed; }
+
+.fe-card {
+    width: 150px; height: 182px; border-radius: calc(var(--win-radius) - 2px); padding: 10px;
+    border: 1px solid rgba(255,255,255,0.03); cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    display: flex; flex-direction: column; align-items: stretch; text-align: left;
+    position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+}
+.fe-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.fe-card.selected { border-color: var(--win-accent); background: linear-gradient(180deg, rgba(0,120,212,0.06), rgba(255,255,255,0.01)); box-shadow: 0 12px 36px rgba(0,120,212,0.12); }
+.fe-card.cut-item { opacity: 0.45; }
+
+.fe-card-img { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; display: block; }
+.fe-card-icon { font-size: 2.2rem; line-height: 1; margin-bottom: 8px; display:block; text-align:center; }
+
+.fe-card-body { padding: 4px 2px; display:flex; flex-direction:column; gap:6px; align-items:stretch; }
+.fe-card-name { font-size: 0.95rem; font-weight:600; color: var(--win-text); width:100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fe-card-badge { font-size: 0.75rem; color: var(--win-text-secondary); background: rgba(255,255,255,0.02); padding: 4px 8px; border-radius: 999px; display:inline-block; align-self:flex-start; }
+.fe-card-color-strip { width: 36px; height: 4px; border-radius: 3px; margin-top: auto; }
+
+.fe-card-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 6; opacity: 0; transform: translateY(-6px); transition: opacity 120ms ease, transform 120ms ease; }
+.fe-card:hover .fe-card-actions { opacity: 1; transform: translateY(0); }
+.fe-card-actions .btn { width: 32px; height: 32px; padding: 0; display:flex; align-items:center; justify-content:center; border-radius:8px; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.03); color: var(--win-text); }
+
+.inline-edit-input { background: rgba(0,0,0,0.7); border: 1px solid var(--win-accent); color: white; border-radius: 6px; padding: 6px 8px; font-size: 0.95rem; width: 100%; text-align: center; }
+
+.search-highlight { background: rgba(255, 215, 0, 0.35); color: #000; border-radius: 4px; padding: 0 4px; }
+.fe-ghost { opacity: 0.5; pointer-events: none; z-index: 9999; position: fixed; }
+.drop-target { border: 2px solid var(--win-accent) !important; background: rgba(0, 120, 212, 0.14) !important; box-shadow: 0 0 18px var(--win-accent); }
+
+.drag-over-folder { border: 2px dashed var(--win-accent) !important; background: rgba(0,120,212,0.08) !important; }
+
+/* Project Modal tweaks */
+#pm-header { cursor: move; background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015)); border-bottom: 1px solid rgba(255,255,255,0.03); }
+#pm-header h6 { font-weight: 600; letter-spacing: -0.2px; }
+#pm-save { box-shadow: 0 6px 18px rgba(0,120,212,0.12); border-radius: 8px; }
+.pm-tag { margin-right: 6px; padding: 6px 8px; border-radius: 999px; background: rgba(255,255,255,0.03); color: var(--win-text); }
+.pm-tag .pm-tag-del { margin-left: 8px; opacity: 0.7; }
+
+/* Utility helpers used across JS templates */
+.bg-win-hover { background: var(--win-bg-hover) !important; }
+.bg-faint { background: rgba(255,255,255,0.05) !important; }
+.bg-dim { background: rgba(0,0,0,0.2) !important; }
+.bg-light-gray { background: #f3f3f3 !important; }
+.folder-card-sm { width: 140px; height: 160px; }
+.thumb-img-sm { width: 100px; height: 80px; object-fit: cover; display:block; }
+.project-thumb { height: 160px; object-fit: cover; }
+.small-muted { font-size: 0.7rem; color: var(--win-text-secondary); }
+.project-detail-panel { width: 320px; background: rgba(32,32,32,0.98); border-left: 1px solid rgba(255,255,255,0.1); }
+.btn-accent { background-color: var(--win-accent); color: var(--win-text); }
+.overflow-y-auto { overflow-y: auto; }
+.avatar-lg { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--win-accent); object-fit: cover; }
+.badge-dim { background: rgba(255,255,255,0.1); font-weight: normal; border: 1px solid rgba(255,255,255,0.2); color: var(--win-text); }
+.timeline { border-left: 2px solid rgba(255,255,255,0.1); padding-left: 0.75rem; position: relative; }
+.timeline-dot { width: 12px; height: 12px; background: var(--win-accent); left: -31px; top: 6px; border: 2px solid #1a1a1a; border-radius: 50%; position: absolute; }
+.card-dim { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 1rem; border-radius: 0.375rem; }
+.note-item { cursor: pointer; border-radius: 4px; padding: 8px; }
+.note-item:hover { background-color: #eaeaea; }
+.note-item.active { background-color: #e5f3ff; }
+.hover-bg { transition: background 120ms ease; }
+.hover-bg:hover { background-color: #e0e0e0; }
+.lightbox-close { width: 40px; height: 40px; border-radius: 4px; }
+.lightbox-nav { width: 50px; height: 50px; z-index: 10; }
+.skill-fill { width: 0%; transition: width 600ms ease; }
+.perf-graph { min-height: 120px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border-radius: 6px; border: 1px solid rgba(255,255,255,0.06); }
+
+/* Additional helpers */
+.min-h-120 { min-height: 120px; }
+.table-sticky-header { position: sticky; top: 0; background: #1a1a1a; z-index: 1; box-shadow: 0 1px 0 rgba(255,255,255,0.1); }
+.blog-white-theme { background-color: #fff !important; color: #000 !important; }
+.note-list-sidebar { width: 250px; background: #f9f9f9; border-right: 1px solid #ddd; }
+.note-editor { resize: none; outline: none; font-family: 'Segoe UI', sans-serif; }
+.note-status { background: #f0f0f0; border-color: #ccc !important; }
+.text-accent { color: var(--win-accent); }
+
+/* Project modal helpers */
+.win-panel-md { width: 450px; background: rgba(32,32,32,0.95); border: 1px solid rgba(255,255,255,0.1); }
+.win-panel-lg { width: 520px; background: rgba(32,32,32,0.98); border: 1px solid rgba(255,255,255,0.08); }
+.btn-delete { background-color: #D13438; }
+.readme-preview { max-height: 200px; overflow: auto; }
+.pre-wrap { white-space: pre-wrap; }
+.project-thumb-lg { height: 180px; object-fit: cover; }
+
+/* File Explorer helpers */
+.fe-sep { width: 1px; height: 16px; background: rgba(255,255,255,0.2); display: inline-block; }
+.fe-search { width: 200px; border-radius: 4px; }
+.fe-select-sm { width: 120px; background-color: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+.fe-select-narrow { width: 110px; background-color: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+.fe-btn-60 { width: 60px; }
+.bg-dim-light { background: rgba(0,0,0,0.1); }
+.no-outline { outline: none; }
+.fe-detail-panel { width: 340px; background: rgba(32,32,32,0.98); transform: translateX(100%); transition: transform 0.3s ease; border-left: 1px solid rgba(255,255,255,0.1); }
+
+/* ===================================================================
+   Windows 11 Pro Action Center & Quick Settings Styles
+   =================================================================== */
+#action-center {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: 60px !important; /* Sitting exactly 12px above the 48px taskbar */
+    top: auto !important; /* Override top: 0 from inline */
+    height: auto !important;
+    width: 360px !important;
+    max-height: calc(100vh - 80px) !important;
+    border-radius: 12px !important; /* Curated rounded corners */
+    z-index: 1040 !important; /* Above windows and icons, aligned with start-menu */
+    display: none;
+    opacity: 0;
+    transform: translateY(20px) !important; /* Smooth pop up starting state */
+    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.25s ease !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+    padding-bottom: 24px !important; /* Reset inline padding-bottom */
+}
+
+#action-center.show {
+    display: flex !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Quick Settings Button Styles */
+.qs-btn {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: var(--win-text) !important;
+    border-radius: 10px !important;
+    height: 64px !important; /* Balanced square-ish proportions */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease !important;
+    cursor: default !important;
+}
+
+.qs-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.qs-btn:active {
+    transform: scale(0.94) !important;
+}
+
+/* Active State - Windows 11 Blue Accent */
+.qs-btn.active {
+    background-color: var(--win-accent) !important;
+    border-color: var(--win-accent) !important;
+    color: #ffffff !important;
+}
+
+.qs-btn.active i {
+    color: #ffffff !important;
+}
+
+.qs-btn.active:hover {
+    filter: brightness(1.1) !important;
+}
+
+/* Notification Card Styles */
+.notif-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    border-radius: 8px !important;
+    padding: 14px !important;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.15s ease !important;
+    position: relative;
+}
+
+.notif-card:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.notif-card-content {
+    flex-grow: 1;
+}
+
+.notif-close-btn {
+    background: transparent !important;
+    border: none !important;
+    color: rgba(255, 255, 255, 0.4) !important;
+    font-size: 14px !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.notif-close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Light Theme Overrides for Action Center */
+.theme-light #action-center {
+    background-color: rgba(243, 243, 243, 0.9) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    color: #000000 !important;
+}
+
+.theme-light .qs-btn {
+    background-color: rgba(0, 0, 0, 0.04) !important;
+    border-color: rgba(0, 0, 0, 0.04) !important;
+    color: #000000 !important;
+}
+
+.theme-light .qs-btn:hover {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+.theme-light .qs-btn.active {
+    background-color: var(--win-accent) !important;
+    border-color: var(--win-accent) !important;
+    color: #ffffff !important;
+}
+
+.theme-light .notif-card {
+    background: rgba(0, 0, 0, 0.03) !important;
+    border-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+.theme-light .notif-card:hover {
+    background: rgba(0, 0, 0, 0.06) !important;
+}
+
+.theme-light .notif-close-btn {
+    color: rgba(0, 0, 0, 0.4) !important;
+}
+
+.theme-light .notif-close-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    color: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* ===================================================================
+   File Explorer Modern Tabs & Project Detail Tab System
+   =================================================================== */
+.fe-tabs-bar {
+    height: 40px;
+    background: rgba(20, 20, 20, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 0 8px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    user-select: none;
+}
+
+.fe-tab {
+    background: transparent;
+    border: none;
+    border-top: 2px solid transparent;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0 16px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    outline: none;
+}
+
+.fe-tab:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+}
+
+.fe-tab:focus-visible {
+    outline: 2px solid var(--win-accent);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.4);
+}
+
+.fe-tab.active {
+    background: rgba(26, 26, 26, 0.95);
+    color: #ffffff;
+    border-top-color: var(--win-accent);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fe-tab-icon {
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+}
+
+.fe-tab-close {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.4);
+    transition: all 0.12s ease;
+    margin-left: 4px;
+}
+
+.fe-tab-close:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+/* Tab Panel Containers */
+.fe-tab-panel {
+    transition: opacity 0.15s ease-in-out;
+}
+
+/* Detail View Scrollbar */
+.fe-detail-panel-tab::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.fe-detail-panel-tab::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+.fe-detail-panel-tab::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+.fe-detail-panel-tab::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Modern Project Detail Content Styles */
+.project-details-grid {
+    animation: fadeInSlideUp 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.project-img-container {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.project-img-container img {
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-img-container:hover img {
+    transform: scale(1.03);
+}
+
+.project-emoji-display {
+    height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+    font-size: 6rem;
+    user-select: none;
+}
+
+.project-stats-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.02);
+}
+
+.project-badge-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.project-badge-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.project-readme-container {
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 10px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.readme-title-bar {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+}
+
+.readme-content-preview {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.readme-content-preview h1, .readme-content-preview h2, .readme-content-preview h3 {
+    color: #ffffff;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.readme-content-preview code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85em;
+}
+
+.readme-content-preview pre {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 16px;
+    border-radius: 8px;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.readme-content-preview pre code {
+    background: transparent;
+    padding: 0;
+}
+
+/* Animations */
+@keyframes fadeInSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .project-emoji-display {
+        height: 180px;
+        font-size: 4.5rem;
+    }
+}
+
+/* ===================================================================
+   Context Menu Submenus Hover Logic
+   =================================================================== */
+.context-item {
+    position: relative;
+}
+.context-item .submenu {
+    display: none;
+    position: absolute;
+    left: 98% !important;
+    top: 0;
+    background: rgba(32, 32, 32, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+.context-item:hover > .submenu {
+    display: block !important;
+}
+
+/* ===================================================================
+   Notepad / Blog App — Full Styling
+   =================================================================== */
+
+/* Root Container — supports .np-dark / .np-light themes */
+.notepad-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: var(--win-font);
+    overflow: hidden;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* -- Dark Theme (default) -- */
+.notepad-app.np-dark {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    --np-bg: #1e1e1e;
+    --np-bg-sidebar: #252526;
+    --np-bg-editor: #1e1e1e;
+    --np-border: rgba(255, 255, 255, 0.08);
+    --np-text: #d4d4d4;
+    --np-text-dim: rgba(212, 212, 212, 0.5);
+    --np-hover: rgba(255, 255, 255, 0.06);
+    --np-active: rgba(255, 255, 255, 0.1);
+    --np-menubar-bg: #2d2d2d;
+    --np-statusbar-bg: #007acc;
+    --np-item-active-bg: rgba(0, 120, 212, 0.2);
+    --np-scrollbar-thumb: rgba(255, 255, 255, 0.2);
+    --np-input-text: #d4d4d4;
+    --np-placeholder: rgba(212, 212, 212, 0.35);
+}
+
+/* -- Light Theme -- */
+.notepad-app.np-light {
+    background: #f3f3f3;
+    color: #1a1a1a;
+    --np-bg: #f3f3f3;
+    --np-bg-sidebar: #e8e8e8;
+    --np-bg-editor: #ffffff;
+    --np-border: rgba(0, 0, 0, 0.1);
+    --np-text: #1a1a1a;
+    --np-text-dim: rgba(0, 0, 0, 0.5);
+    --np-hover: rgba(0, 0, 0, 0.05);
+    --np-active: rgba(0, 0, 0, 0.08);
+    --np-menubar-bg: #eaeaea;
+    --np-statusbar-bg: #0078d4;
+    --np-item-active-bg: rgba(0, 120, 212, 0.12);
+    --np-scrollbar-thumb: rgba(0, 0, 0, 0.2);
+    --np-input-text: #1a1a1a;
+    --np-placeholder: rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Menu Bar ---- */
+.notepad-menubar {
+    display: flex;
+    align-items: center;
+    background: var(--np-menubar-bg);
+    border-bottom: 1px solid var(--np-border);
+    height: 32px;
+    padding: 0 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+    user-select: none;
+}
+
+.notepad-menu-btn {
+    background: none;
+    border: none;
+    color: var(--np-text);
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.1s ease;
+    position: relative;
+}
+
+.notepad-menu-btn:hover,
+.notepad-menu-btn.active {
+    background: var(--np-active);
+}
+
+/* ---- Dropdown Menu ---- */
+.np-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 210px;
+    background: var(--np-menubar-bg);
+    border: 1px solid var(--np-border);
+    border-radius: 6px;
+    padding: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    display: none;
+    z-index: 9999;
+    backdrop-filter: blur(12px);
+    animation: npDropdownIn 0.1s ease;
+}
+
+.np-dropdown.open {
+    display: block;
+}
+
+@keyframes npDropdownIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.np-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.83rem;
+    cursor: pointer;
+    color: var(--np-text);
+    transition: background 0.1s ease;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.np-menu-item:hover {
+    background: var(--np-hover);
+}
+
+.np-menu-item.disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+}
+
+.np-menu-item .np-shortcut {
+    color: var(--np-text-dim);
+    font-size: 0.76rem;
+    margin-left: auto;
+}
+
+.np-menu-item .np-check {
+    width: 16px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--win-accent);
+    flex-shrink: 0;
+}
+
+.np-separator {
+    height: 1px;
+    background: var(--np-border);
+    margin: 4px 8px;
+}
+
+.np-menu-label {
+    padding: 4px 12px 2px;
+    font-size: 0.72rem;
+    color: var(--np-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ---- Body (Sidebar + Editor) ---- */
+.notepad-body {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+/* ---- Sidebar ---- */
+.np-sidebar {
+    width: 220px;
+    min-width: 180px;
+    max-width: 280px;
+    background: var(--np-bg-sidebar);
+    border-right: 1px solid var(--np-border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.np-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--np-border);
+    flex-shrink: 0;
+}
+
+.np-sidebar-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--np-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.np-new-btn {
+    background: none;
+    border: none;
+    color: var(--win-accent);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.1s;
+    line-height: 1;
+}
+
+.np-new-btn:hover {
+    background: var(--np-hover);
+}
+
+.np-search-wrap {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--np-border);
+    flex-shrink: 0;
+}
+
+.np-search {
+    width: 100%;
+    background: var(--np-active);
+    border: 1px solid var(--np-border);
+    border-radius: 4px;
+    color: var(--np-text);
+    font: inherit;
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+}
+
+.np-search:focus {
+    border-color: var(--win-accent);
+}
+
+.np-search::placeholder {
+    color: var(--np-placeholder);
+}
+
+.np-note-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Scrollbar on sidebar */
+.np-note-list::-webkit-scrollbar { width: 6px; }
+.np-note-list::-webkit-scrollbar-track { background: transparent; }
+.np-note-list::-webkit-scrollbar-thumb { background: var(--np-scrollbar-thumb); border-radius: 3px; }
+
+.np-note-item {
+    padding: 8px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.np-note-item:hover {
+    background: var(--np-hover);
+}
+
+.np-note-item.active {
+    background: var(--np-item-active-bg);
+    border-left-color: var(--win-accent);
+}
+
+.np-note-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--np-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.np-note-date {
+    font-size: 0.72rem;
+    color: var(--np-text-dim);
+    margin-top: 1px;
+}
+
+.np-note-preview {
+    font-size: 0.74rem;
+    color: var(--np-text-dim);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.np-empty-state {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--np-text-dim);
+    text-align: center;
+    padding: 20px;
+    font-size: 0.82rem;
+}
+
+/* ---- Editor Pane ---- */
+.np-editor-pane {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--np-bg-editor);
+    overflow: hidden;
+}
+
+.np-editor-placeholder {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--np-text-dim);
+    font-size: 0.9rem;
+    flex-direction: column;
+    gap: 8px;
+    user-select: none;
+}
+
+.np-editor {
+    flex-grow: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: var(--np-bg-editor);
+    color: var(--np-text);
+    font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 16px 20px;
+    box-sizing: border-box;
+    caret-color: var(--win-accent);
+    transition: font-size 0.1s ease;
+}
+
+.np-editor::placeholder {
+    color: var(--np-placeholder);
+}
+
+.np-editor::-webkit-scrollbar { width: 8px; }
+.np-editor::-webkit-scrollbar-track { background: transparent; }
+.np-editor::-webkit-scrollbar-thumb { background: var(--np-scrollbar-thumb); border-radius: 4px; }
+.np-editor::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
+
+/* ---- Status Bar ---- */
+.notepad-statusbar {
+    background: var(--np-statusbar-bg);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 2px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.np-status-item {
+    opacity: 0.9;
+}
+
+/* ---- Saved badge ---- */
+.np-saved-indicator {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4caf50;
+    margin-right: 4px;
+    transition: background 0.3s;
+}
+
+.np-saved-indicator.unsaved {
+    background: #ff9800;
+}
+
+
+
+
+
