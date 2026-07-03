@@ -10,7 +10,7 @@ window.contactModal = {
         modal.style.background = 'rgba(0,0,0,0.6)';
         modal.style.zIndex = '100000';
         modal.innerHTML = `
-            <div class="win-glass shadow-lg rounded p-0 text-white" style="width:520px; background: rgba(32,32,32,0.98); border: 1px solid rgba(255,255,255,0.08);">
+            <div class="win-glass shadow-lg rounded p-0 text-white contact-edit-modal" style="width:520px; background: rgba(32,32,32,0.98); border: 1px solid rgba(255,255,255,0.08);">
                 <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
                     <h6 class="mb-0">✉️ Edit Contact Info</h6>
                     <button class="btn btn-sm btn-link text-white p-0 fs-5" id="cm-close">✕</button>

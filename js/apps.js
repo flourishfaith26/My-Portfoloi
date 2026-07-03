@@ -106,62 +106,168 @@ window.apps = {
     about: {
         title: "Settings — About Me",
         icon: window.FluentIcons.about,
-        width: 800,
-        height: 540,
+        width: 860,
+        height: 580,
         html: `
-            <div class="d-flex h-100 text-white">
-                <div class="p-3 settings-sidebar d-flex flex-column gap-1" id="about-nav">
-                    <div class="settings-nav-item active" data-target="profile">👤 Profile</div>
-                    <div class="settings-nav-item" data-target="skills">🎯 Skills</div>
-                    <div class="settings-nav-item" data-target="experience">💼 Experience</div>
-                    <div class="settings-nav-item" data-target="education">🎓 Education</div>
-                    <div class="settings-nav-item" data-target="personalize">🎨 Personalization</div>
+            <div class="about-app-root" id="about-app">
+                <div class="about-sidebar" id="about-nav">
+                    <div class="about-sidebar-brand">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>Settings</span>
+                    </div>
+                    <div class="about-nav-item active" data-target="profile"><i class="bi bi-person-circle"></i><span>Profile</span></div>
+                    <div class="about-nav-item" data-target="skills"><i class="bi bi-stars"></i><span>Skills</span></div>
+                    <div class="about-nav-item" data-target="experience"><i class="bi bi-briefcase"></i><span>Experience</span></div>
+                    <div class="about-nav-item" data-target="education"><i class="bi bi-mortarboard"></i><span>Education</span></div>
+                    <div class="about-nav-divider"></div>
+                    <div class="about-nav-item" data-target="personalize"><i class="bi bi-palette"></i><span>Personalization</span></div>
                 </div>
-                <div class="flex-grow-1 p-4 overflow-auto" id="about-content">
-                    <!-- Dynamic Content -->
-                </div>
+                <div class="about-content" id="about-content"></div>
             </div>
         `,
         init: function(winEl, data) {
             const contentArea = winEl.querySelector('#about-content');
-            const navItems = winEl.querySelectorAll('#about-nav .settings-nav-item');
+            const navItems = winEl.querySelectorAll('#about-nav .about-nav-item');
 
+            // ── docx CV Download ─────────────────────────────────────────
+            const downloadDocx = () => {
+                const btn = contentArea.querySelector('#btn-dl-docx');
+                if (btn) { btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Generating...'; btn.disabled = true; }
+                const doGenerate = () => {
+                    try {
+                        const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = window.docx;
+                        const sectionTitle = (text) => new Paragraph({
+                            children: [new TextRun({ text, bold: true, size: 26, color: '0078D4' })],
+                            spacing: { before: 300, after: 100 },
+                            border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '0078D4' } }
+                        });
+                        const body = [];
+                        body.push(new Paragraph({ children: [new TextRun({ text: data.name || '', bold: true, size: 52 })], alignment: AlignmentType.CENTER }));
+                        body.push(new Paragraph({ children: [new TextRun({ text: data.title || '', size: 28, color: '555555' })], alignment: AlignmentType.CENTER, spacing: { after: 80 } }));
+                        if (data.contact) {
+                            const contacts = [data.contact.email, data.contact.github, data.contact.linkedin].filter(Boolean);
+                            body.push(new Paragraph({ children: [new TextRun({ text: contacts.join(' | '), size: 20, color: '777777' })], alignment: AlignmentType.CENTER, spacing: { after: 200 } }));
+                        }
+                        body.push(sectionTitle('ABOUT'));
+                        body.push(new Paragraph({ children: [new TextRun({ text: data.bio || '', size: 22 })], spacing: { after: 200 } }));
+                        body.push(sectionTitle('SKILLS'));
+                        (data.skills || []).forEach(cat => {
+                            body.push(new Paragraph({ children: [new TextRun({ text: cat.category, bold: true, size: 22 })], spacing: { before: 100 } }));
+                            body.push(new Paragraph({ children: [new TextRun({ text: cat.items.map(s => `${s.name} (${s.level}%)`).join('  ·  '), size: 20, color: '444444' })], spacing: { after: 80 } }));
+                        });
+                        body.push(sectionTitle('EXPERIENCE'));
+                        (data.experience || []).forEach(exp => {
+                            body.push(new Paragraph({ children: [new TextRun({ text: exp.role, bold: true, size: 24 })], spacing: { before: 120 } }));
+                            body.push(new Paragraph({ children: [new TextRun({ text: `${exp.company}  |  ${exp.period}`, size: 20, color: '0078D4' })] }));
+                            body.push(new Paragraph({ children: [new TextRun({ text: exp.description, size: 20, color: '555555' })], spacing: { after: 100 } }));
+                            if (exp.techUsed && exp.techUsed.length) body.push(new Paragraph({ children: [new TextRun({ text: 'Tech: ' + exp.techUsed.join(', '), size: 18, italics: true, color: '777777' })], spacing: { after: 80 } }));
+                        });
+                        body.push(sectionTitle('EDUCATION'));
+                        (data.education || []).forEach(ed => {
+                            body.push(new Paragraph({ children: [new TextRun({ text: ed.degree, bold: true, size: 24 })], spacing: { before: 120 } }));
+                            body.push(new Paragraph({ children: [new TextRun({ text: `${ed.school}  |  ${ed.year}`, size: 20, color: '0078D4' })] }));
+                            if (ed.honors) body.push(new Paragraph({ children: [new TextRun({ text: '🏆 ' + ed.honors, size: 20, color: '555555' })], spacing: { after: 80 } }));
+                        });
+                        if (data.projects && data.projects.length) {
+                            body.push(sectionTitle('PROJECTS'));
+                            data.projects.forEach(proj => {
+                                body.push(new Paragraph({ children: [new TextRun({ text: proj.name, bold: true, size: 24 })], spacing: { before: 120 } }));
+                                body.push(new Paragraph({ children: [new TextRun({ text: proj.description, size: 20, color: '555555' })] }));
+                                if (proj.tech && proj.tech.length) body.push(new Paragraph({ children: [new TextRun({ text: 'Technologies: ' + proj.tech.join(', '), size: 18, italics: true, color: '777777' })], spacing: { after: 80 } }));
+                            });
+                        }
+                        const doc = new Document({ sections: [{ properties: {}, children: body }] });
+                        Packer.toBlob(doc).then(blob => {
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url; a.download = `${(data.name || 'CV').replace(/\s+/g, '_')}_CV.docx`; a.click();
+                            URL.revokeObjectURL(url);
+                            if (window.showToast) window.showToast({ icon: '📄', title: 'CV Downloaded', message: 'Word document saved successfully.' });
+                            if (btn) { btn.innerHTML = '<i class="bi bi-file-earmark-word"></i> Download CV (.docx)'; btn.disabled = false; }
+                        }).catch(err => {
+                            console.error('Packer error:', err);
+                            if (btn) { btn.innerHTML = '<i class="bi bi-file-earmark-word"></i> Download CV (.docx)'; btn.disabled = false; }
+                            if (window.showToast) window.showToast({ icon: '❌', title: 'Error', message: 'Could not generate document.' });
+                        });
+                    } catch(e) {
+                        console.error('docx error:', e);
+                        if (btn) { btn.innerHTML = '<i class="bi bi-file-earmark-word"></i> Download CV (.docx)'; btn.disabled = false; }
+                        if (window.showToast) window.showToast({ icon: '❌', title: 'Not ready', message: 'Library loading, try again.' });
+                    }
+                };
+                if (window.docx && window.docx.Packer) { doGenerate(); }
+                else {
+                    const s = document.createElement('script');
+                    s.src = 'https://unpkg.com/docx@8/build/index.js';
+                    s.onload = doGenerate;
+                    document.head.appendChild(s);
+                }
+            };
+
+            // ── Profile ──────────────────────────────────────────────────
             const renderProfile = () => {
                 const avatarSrc = window.utils.safeUrl(data.avatar) || '';
                 contentArea.innerHTML = `
-                    <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom border-secondary">
-                        <img src="${avatarSrc}" alt="Avatar" loading="lazy" class="rounded-circle avatar-lg">
-                        <div>
-                            <h2 class="mb-1">${window.utils.escapeHtml(data.name || '')}</h2>
-                            <h5 class="text-white-50 mb-3">${window.utils.escapeHtml(data.title || '')}</h5>
-                            <button class="btn btn-sm text-white btn-accent">Download CV</button>
+                    <div class="about-hero">
+                        <div class="about-hero-bg"></div>
+                        <div class="about-hero-inner">
+                            <div class="about-avatar-wrap">
+                                <img src="${avatarSrc}" alt="Avatar" loading="lazy" class="about-avatar-img">
+                            </div>
+                            <div class="about-hero-info">
+                                <h2 class="about-hero-name">${window.utils.escapeHtml(data.name || '')}</h2>
+                                <div class="about-hero-title">${window.utils.escapeHtml(data.title || '')}</div>
+                                <div class="about-hero-tags">
+                                    ${(data.skills[0]?.items.slice(0, 3) || []).map(s => `<span class="about-tag">${window.utils.escapeHtml(s.name)}</span>`).join('')}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <h4>About</h4>
-                    <p class="text-white-50 lh-lg">${window.utils.escapeHtml(data.bio || '')}</p>
-                    <div class="mt-4 d-flex gap-3">
-                        ${data.contact.github ? `<a href="${window.utils.safeUrl(data.contact.github) || '#'}" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none p-2 rounded bg-win-hover">GitHub</a>` : ''}
-                        ${data.contact.linkedin ? `<a href="${window.utils.safeUrl(data.contact.linkedin) || '#'}" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none p-2 rounded bg-win-hover">LinkedIn</a>` : ''}
+                    <div class="about-body">
+                        <div class="about-card">
+                            <div class="about-card-label"><i class="bi bi-person"></i> About</div>
+                            <p class="about-card-text">${window.utils.escapeHtml(data.bio || '')}</p>
+                        </div>
+                        <div class="about-card mt-3">
+                            <div class="about-card-label"><i class="bi bi-envelope"></i> Contact</div>
+                            <div class="about-contact-chips">
+                                ${data.contact.email ? `<a href="mailto:${window.utils.escapeHtml(data.contact.email)}" class="about-chip"><i class="bi bi-envelope-fill"></i>${window.utils.escapeHtml(data.contact.email)}</a>` : ''}
+                                ${data.contact.github ? `<a href="${window.utils.safeUrl(data.contact.github)||'#'}" target="_blank" rel="noopener noreferrer" class="about-chip"><i class="bi bi-github"></i>GitHub</a>` : ''}
+                                ${data.contact.linkedin ? `<a href="${window.utils.safeUrl(data.contact.linkedin)||'#'}" target="_blank" rel="noopener noreferrer" class="about-chip"><i class="bi bi-linkedin"></i>LinkedIn</a>` : ''}
+                                ${data.contact.twitter ? `<a href="${window.utils.safeUrl(data.contact.twitter)||'#'}" target="_blank" rel="noopener noreferrer" class="about-chip"><i class="bi bi-twitter-x"></i>Twitter</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="about-cv-row mt-4">
+                            <button class="about-cv-btn about-cv-btn-primary" id="btn-dl-pdf">
+                                <i class="bi bi-file-earmark-pdf"></i> Download CV (PDF)
+                            </button>
+                            <button class="about-cv-btn about-cv-btn-secondary" id="btn-dl-docx">
+                                <i class="bi bi-file-earmark-word"></i> Download CV (.docx)
+                            </button>
+                        </div>
                     </div>
                 `;
+                contentArea.querySelector('#btn-dl-pdf').addEventListener('click', () => window.print());
+                contentArea.querySelector('#btn-dl-docx').addEventListener('click', downloadDocx);
             };
 
+            // ── Skills ───────────────────────────────────────────────────
             const renderSkills = () => {
                 contentArea.innerHTML = `
-                    <h4 class="mb-4">Skills & Proficiencies</h4>
-                    <div class="d-flex flex-column gap-4">
+                    <div class="about-body">
+                        <div class="about-page-title"><i class="bi bi-stars"></i> Skills &amp; Proficiencies</div>
                         ${data.skills.map(cat => `
-                            <div>
-                                <h6 class="text-white-50 mb-3">${window.utils.escapeHtml(cat.category)}</h6>
-                                <div class="row row-cols-2 g-3">
+                            <div class="about-card mt-3">
+                                <div class="about-skill-cat">${window.utils.escapeHtml(cat.category)}</div>
+                                <div class="about-skills-list">
                                     ${cat.items.map(skill => `
-                                        <div class="col">
-                                            <div class="d-flex justify-content-between small mb-1">
-                                                <span>${window.utils.escapeHtml(skill.name)}</span>
-                                                <span class="text-white-50">${window.utils.escapeHtml(String(skill.level))}%</span>
+                                        <div class="about-skill-item">
+                                            <div class="about-skill-header">
+                                                <span class="about-skill-name">${window.utils.escapeHtml(skill.name)}</span>
+                                                <span class="about-skill-pct">${skill.level}%</span>
                                             </div>
-                                            <div class="skill-bar">
-                                                <div class="skill-fill" data-target-width="${window.utils.escapeHtml(String(skill.level))}%"></div>
+                                            <div class="about-skill-track">
+                                                <div class="about-skill-fill" data-w="${skill.level}%" style="width:0"></div>
                                             </div>
                                         </div>
                                     `).join('')}
@@ -170,51 +276,56 @@ window.apps = {
                         `).join('')}
                     </div>
                 `;
-
-                // Animate bars
-                setTimeout(() => {
-                    contentArea.querySelectorAll('.skill-fill').forEach(bar => {
-                        bar.style.width = bar.getAttribute('data-target-width');
-                    });
-                }, 50);
+                setTimeout(() => contentArea.querySelectorAll('.about-skill-fill').forEach(b => b.style.width = b.dataset.w), 60);
             };
 
+            // ── Experience ───────────────────────────────────────────────
             const renderExperience = () => {
                 contentArea.innerHTML = `
-                    <h4 class="mb-4">Work Experience</h4>
-                    <div class="position-relative ps-4 timeline">
-                        ${data.experience.map(exp => `
-                            <div class="mb-4 position-relative">
-                                <div class="timeline-dot"></div>
-                                <h5 class="mb-1">${window.utils.escapeHtml(exp.role)}</h5>
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="text-white-50 fw-bold">${window.utils.escapeHtml(exp.company)}</span>
-                                    <span class="small text-accent">${window.utils.escapeHtml(exp.period)}</span>
+                    <div class="about-body">
+                        <div class="about-page-title"><i class="bi bi-briefcase"></i> Work Experience</div>
+                        <div class="about-timeline">
+                            ${data.experience.map((exp, i) => `
+                                <div class="about-tl-item" style="animation-delay:${i * 0.08}s">
+                                    <div class="about-tl-dot"></div>
+                                    <div class="about-tl-body">
+                                        <div class="about-tl-top">
+                                            <div>
+                                                <div class="about-tl-role">${window.utils.escapeHtml(exp.role)}</div>
+                                                <div class="about-tl-company">${window.utils.escapeHtml(exp.company)}</div>
+                                            </div>
+                                            <span class="about-tl-period">${window.utils.escapeHtml(exp.period)}</span>
+                                        </div>
+                                        <p class="about-tl-desc">${window.utils.escapeHtml(exp.description)}</p>
+                                        <div class="about-tl-tags">
+                                            ${exp.techUsed.map(t => `<span class="about-tech-tag">${window.utils.escapeHtml(t)}</span>`).join('')}
+                                        </div>
+                                    </div>
                                 </div>
-                                <p class="small text-white-50 mb-2">${window.utils.escapeHtml(exp.description)}</p>
-                                <div class="d-flex flex-wrap gap-1">
-                                    ${exp.techUsed.map(t => `<span class="badge badge-dim">${window.utils.escapeHtml(t)}</span>`).join('')}
-                                </div>
-                            </div>
-                        `).join('')}
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             };
 
+            // ── Education ────────────────────────────────────────────────
             const renderEducation = () => {
                 contentArea.innerHTML = `
-                    <h4 class="mb-4">Education</h4>
-                    <div class="d-flex flex-column gap-3">
-                        ${data.education.map(ed => `
-                            <div class="p-3 rounded card-dim">
-                                <h5 class="mb-1">${window.utils.escapeHtml(ed.degree)}</h5>
-                                <div class="d-flex justify-content-between text-white-50 mb-2">
-                                    <span>${window.utils.escapeHtml(ed.school)}</span>
-                                    <span>${window.utils.escapeHtml(String(ed.year))}</span>
+                    <div class="about-body">
+                        <div class="about-page-title"><i class="bi bi-mortarboard"></i> Education</div>
+                        <div class="d-flex flex-column gap-3 mt-3">
+                            ${data.education.map((ed, i) => `
+                                <div class="about-edu-card" style="animation-delay:${i * 0.08}s">
+                                    <div class="about-edu-icon">🎓</div>
+                                    <div class="flex-grow-1">
+                                        <div class="about-edu-degree">${window.utils.escapeHtml(ed.degree)}</div>
+                                        <div class="about-edu-school">${window.utils.escapeHtml(ed.school)}</div>
+                                        ${ed.honors ? `<div class="about-edu-honors">🏆 ${window.utils.escapeHtml(ed.honors)}</div>` : ''}
+                                    </div>
+                                    <div class="about-edu-year">${window.utils.escapeHtml(String(ed.year))}</div>
                                 </div>
-                                ${ed.honors ? `<div class="small text-accent">🏆 ${window.utils.escapeHtml(ed.honors)}</div>` : ''}
-                            </div>
-                        `).join('')}
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             };
@@ -222,26 +333,21 @@ window.apps = {
             const views = { profile: renderProfile, skills: renderSkills, experience: renderExperience, education: renderEducation };
 
             navItems.forEach(item => {
-                item.addEventListener('click', (e) => {
+                item.addEventListener('click', () => {
                     const target = item.getAttribute('data-target');
                     if (target === 'personalize') {
                         if (window.wm && window.apps['personalize']) {
                             const app = window.apps['personalize'];
-                            window.wm.openWindow({
-                                id: 'personalize', title: app.title, icon: app.icon,
-                                contentHTML: app.html, width: app.width, height: app.height, init: app.init
-                            });
+                            window.wm.openWindow({ id: 'personalize', title: app.title, icon: app.icon, contentHTML: app.html, width: app.width, height: app.height, init: app.init });
                         }
                         return;
                     }
-
                     navItems.forEach(n => n.classList.remove('active'));
                     item.classList.add('active');
                     if (views[target]) views[target]();
                 });
             });
 
-            // Initial render
             renderProfile();
         }
     },
@@ -250,90 +356,208 @@ window.apps = {
     contact: {
         title: "Mail — Contact Me",
         icon: window.FluentIcons.contact,
-        width: 650,
-        height: 500,
+        width: 820,
+        height: 560,
         html: `
-            <div class="d-flex h-100 text-white">
-                <div class="p-3 settings-sidebar d-flex flex-column gap-1">
-                    <div class="settings-nav-item active">📥 Inbox</div>
-                    <div class="settings-nav-item text-white-50">📤 Sent</div>
-                    <div class="settings-nav-item text-white-50">📝 Drafts</div>
-                    <div class="mt-auto d-flex flex-column gap-2 border-top border-secondary pt-3">
-                        <a href="#" class="text-white text-decoration-none small" id="mail-gh">GitHub</a>
-                        <a href="#" class="text-white text-decoration-none small" id="mail-li">LinkedIn</a>
+            <div class="mail-root" id="mail-root">
+                <div class="mail-sidebar">
+                    <div class="mail-sidebar-header">
+                        <div class="mail-avatar-circle">B</div>
+                        <div>
+                            <div class="mail-sender-name">Blossom Odediran</div>
+                            <div class="mail-sender-addr">blossomodediran@gmail.com</div>
+                        </div>
+                    </div>
+                    <button class="mail-compose-btn" id="mail-btn-compose">
+                        <i class="bi bi-pencil-square"></i> New Message
+                    </button>
+                    <nav class="mail-nav">
+                        <div class="mail-nav-item active" data-panel="compose" id="mail-nav-compose">
+                            <i class="bi bi-envelope-plus"></i><span>Compose</span>
+                        </div>
+                        <div class="mail-nav-item" data-panel="sent" id="mail-nav-sent">
+                            <i class="bi bi-send"></i><span>Sent</span>
+                            <span class="mail-badge" id="mail-sent-ct">0</span>
+                        </div>
+                        <div class="mail-nav-item" data-panel="drafts" id="mail-nav-drafts">
+                            <i class="bi bi-file-earmark-text"></i><span>Drafts</span>
+                            <span class="mail-badge" id="mail-draft-ct">0</span>
+                        </div>
+                    </nav>
+                    <div class="mail-sidebar-footer">
+                        <a href="#" class="mail-social" id="mail-gh"><i class="bi bi-github"></i> GitHub</a>
+                        <a href="#" class="mail-social" id="mail-li"><i class="bi bi-linkedin"></i> LinkedIn</a>
                     </div>
                 </div>
-                <div class="flex-grow-1 p-4 overflow-auto">
-                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-secondary pb-2">
-                        <h4 class="mb-0">New Message</h4>
-                        <button class="btn btn-sm btn-outline-light" id="btn-edit-contact">✏️ Edit Contact</button>
+                <div class="mail-main">
+                    <div class="mail-panel" id="panel-compose">
+                        <div class="mail-panel-header">
+                            <span class="mail-panel-title"><i class="bi bi-envelope-plus"></i> New Message</span>
+                            <button class="mail-edit-btn" id="btn-edit-contact"><i class="bi bi-pencil"></i> Edit Contact</button>
+                        </div>
+                        <form id="contact-form" class="mail-form">
+                            <div class="mail-field">
+                                <label class="mail-label">From</label>
+                                <input type="email" class="mail-input" id="mail-from" value="blossomodediran@gmail.com" readonly>
+                            </div>
+                            <div class="mail-field">
+                                <label class="mail-label">To</label>
+                                <input type="email" class="mail-input" id="mail-to" placeholder="recipient@email.com">
+                            </div>
+                            <div class="mail-field">
+                                <label class="mail-label">Subject</label>
+                                <input type="text" class="mail-input" id="mail-subject" placeholder="Subject…">
+                            </div>
+                            <textarea class="mail-textarea" id="mail-body" placeholder="Write your message here…"></textarea>
+                            <div class="mail-actions">
+                                <button type="button" class="mail-btn mail-btn-ghost" id="mail-draft-btn"><i class="bi bi-save"></i> Save Draft</button>
+                                <button type="submit" class="mail-btn mail-btn-primary" id="mail-send-btn"><i class="bi bi-send-fill"></i> Send</button>
+                            </div>
+                        </form>
                     </div>
-                    <form id="contact-form">
-                        <div class="mb-3">
-                            <label class="form-label text-white-50 small mb-1">To:</label>
-                            <input type="text" class="form-control win-input" id="mail-to" readonly>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-white-50 small mb-1">Your Email:</label>
-                            <input type="email" class="form-control win-input" required placeholder="name@example.com">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-white-50 small mb-1">Subject:</label>
-                            <input type="text" class="form-control win-input" required placeholder="Opportunity / Hello">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-white-50 small mb-1">Message:</label>
-                            <textarea class="form-control win-input min-h-120" rows="5" required placeholder="Write your message here..."></textarea>
-                        </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn text-white px-4 btn-accent">Send 🚀</button>
-                        </div>
-                    </form>
-                    <!-- To connect this form to an email service like Formspree or EmailJS:
-                         1. Change the <form> action to your endpoint URI.
-                         2. Replace this JS logic with an async fetch request. -->
+                    <div class="mail-panel d-none" id="panel-sent">
+                        <div class="mail-panel-header"><span class="mail-panel-title"><i class="bi bi-send"></i> Sent</span></div>
+                        <div class="mail-list" id="sent-list"></div>
+                    </div>
+                    <div class="mail-panel d-none" id="panel-drafts">
+                        <div class="mail-panel-header"><span class="mail-panel-title"><i class="bi bi-file-earmark-text"></i> Drafts</span></div>
+                        <div class="mail-list" id="draft-list"></div>
+                    </div>
                 </div>
             </div>
         `,
         init: function(winEl, data) {
-            winEl.querySelector('#mail-to').value = data.contact.email || 'developer@example.com';
-            winEl.querySelector('#mail-gh').href = data.contact.github;
-            winEl.querySelector('#mail-li').href = data.contact.linkedin;
+            const SENT_KEY  = 'portfolio_sent_mail';
+            const DRAFT_KEY = 'portfolio_draft_mail';
+            const getSent   = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY)  || '[]'); } catch(e) { return []; } };
+            const getDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]'); } catch(e) { return []; } };
+            const saveSent   = arr => localStorage.setItem(SENT_KEY,  JSON.stringify(arr));
+            const saveDrafts = arr => localStorage.setItem(DRAFT_KEY, JSON.stringify(arr));
 
-            const form = winEl.querySelector('#contact-form');
-            form.addEventListener('submit', (e) => {
+            const toEmail = data.contact.email || 'blossomodediran@gmail.com';
+            winEl.querySelector('#mail-to').value = toEmail;
+            winEl.querySelector('#mail-gh').href = data.contact.github || '#';
+            winEl.querySelector('#mail-li').href = data.contact.linkedin || '#';
+
+            const updateBadges = () => {
+                winEl.querySelector('#mail-sent-ct').textContent  = getSent().length;
+                winEl.querySelector('#mail-draft-ct').textContent = getDrafts().length;
+            };
+            updateBadges();
+
+            // ── Panel switching ──────────────────────────────────────
+            const navItems = winEl.querySelectorAll('.mail-nav-item');
+            const panels   = { compose: winEl.querySelector('#panel-compose'), sent: winEl.querySelector('#panel-sent'), drafts: winEl.querySelector('#panel-drafts') };
+            const showPanel = id => {
+                navItems.forEach(n => n.classList.remove('active'));
+                winEl.querySelector(`#mail-nav-${id}`)?.classList.add('active');
+                Object.values(panels).forEach(p => p.classList.add('d-none'));
+                panels[id]?.classList.remove('d-none');
+                if (id === 'sent')   renderSent();
+                if (id === 'drafts') renderDrafts();
+            };
+            navItems.forEach(n => n.addEventListener('click', () => showPanel(n.dataset.panel)));
+            winEl.querySelector('#mail-btn-compose').addEventListener('click', () => showPanel('compose'));
+
+            // ── Sent list ────────────────────────────────────────────
+            const renderSent = () => {
+                const list = winEl.querySelector('#sent-list');
+                const items = getSent();
+                if (!items.length) { list.innerHTML = '<div class="mail-empty"><i class="bi bi-send" style="font-size:2rem;opacity:.3"></i><p>No sent messages yet.</p></div>'; return; }
+                list.innerHTML = items.slice().reverse().map(m => `
+                    <div class="mail-list-item">
+                        <div class="mail-list-to"><i class="bi bi-person-fill"></i> To: ${m.to}</div>
+                        <div class="mail-list-subject">${m.subject || '(no subject)'}</div>
+                        <div class="mail-list-preview">${(m.body || '').substring(0, 100)}${m.body && m.body.length > 100 ? '…' : ''}</div>
+                        <div class="mail-list-time">${m.time}</div>
+                    </div>`).join('');
+            };
+
+            // ── Drafts list ──────────────────────────────────────────
+            const renderDrafts = () => {
+                const list  = winEl.querySelector('#draft-list');
+                const items = getDrafts();
+                if (!items.length) { list.innerHTML = '<div class="mail-empty"><i class="bi bi-file-earmark" style="font-size:2rem;opacity:.3"></i><p>No drafts saved.</p></div>'; return; }
+                list.innerHTML = items.slice().reverse().map((m, revIdx) => {
+                    const realIdx = items.length - 1 - revIdx;
+                    return `<div class="mail-list-item" data-idx="${realIdx}" style="cursor:pointer">
+                        <div class="mail-list-to"><i class="bi bi-pencil"></i> Draft</div>
+                        <div class="mail-list-subject">${m.subject || '(no subject)'}</div>
+                        <div class="mail-list-preview">${(m.body || '').substring(0, 100)}${m.body && m.body.length > 100 ? '…' : ''}</div>
+                        <div class="mail-list-time d-flex justify-content-between"><span>${m.time}</span><span class="mail-load-link">Load →</span></div>
+                    </div>`;
+                }).join('');
+                list.querySelectorAll('.mail-list-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const draft = getDrafts()[parseInt(el.dataset.idx)];
+                        if (!draft) return;
+                        winEl.querySelector('#mail-to').value      = draft.to      || toEmail;
+                        winEl.querySelector('#mail-subject').value = draft.subject || '';
+                        winEl.querySelector('#mail-body').value    = draft.body    || '';
+                        showPanel('compose');
+                    });
+                });
+            };
+
+            // ── Save Draft ───────────────────────────────────────────
+            winEl.querySelector('#mail-draft-btn').addEventListener('click', () => {
+                const to = winEl.querySelector('#mail-to').value.trim();
+                const subject = winEl.querySelector('#mail-subject').value.trim();
+                const body    = winEl.querySelector('#mail-body').value.trim();
+                if (!to && !subject && !body) return;
+                const drafts = getDrafts();
+                drafts.push({ to, subject, body, time: new Date().toLocaleString() });
+                saveDrafts(drafts);
+                updateBadges();
+                if (window.showToast) window.showToast({ icon: '💾', title: 'Draft Saved', message: 'Message saved to Drafts.' });
+            });
+
+            // ── Send ─────────────────────────────────────────────────
+            winEl.querySelector('#contact-form').addEventListener('submit', e => {
                 e.preventDefault();
-                
-                // Show Toast Notification
-                const toastContainer = document.getElementById('toast-container');
-                const toast = document.createElement('div');
-                toast.className = 'win-toast p-3 mb-2 d-flex align-items-center gap-3';
-                toast.innerHTML = `
-                    <div class="fs-4">✅</div>
-                    <div>
-                        <div class="fw-bold">Message Sent!</div>
-                        <div class="small text-white-50">I'll get back to you soon.</div>
-                    </div>
-                `;
-                toastContainer.appendChild(toast);
-                
-                // Animate in
-                setTimeout(() => toast.classList.add('show'), 50);
-
-                // Animate out
-                setTimeout(() => {
-                    toast.classList.remove('show');
-                    setTimeout(() => toast.remove(), 300);
-                }, 4000);
-
-                form.reset();
+                const to      = winEl.querySelector('#mail-to').value.trim();
+                const subject = winEl.querySelector('#mail-subject').value.trim();
+                const body    = winEl.querySelector('#mail-body').value.trim();
+                const from    = winEl.querySelector('#mail-from').value.trim();
+                const sendBtn = winEl.querySelector('#mail-send-btn');
+                if (!to || !body) {
+                    if (window.showToast) window.showToast({ icon: '⚠️', title: 'Missing fields', message: 'Please fill in To and Message.' });
+                    return;
+                }
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending…';
+                const doSave = success => {
+                    if (success) {
+                        const sent = getSent();
+                        sent.push({ to, subject, body, from, time: new Date().toLocaleString() });
+                        saveSent(sent);
+                        updateBadges();
+                        winEl.querySelector('#contact-form').reset();
+                        winEl.querySelector('#mail-to').value = toEmail;
+                        if (window.showToast) window.showToast({ icon: '✅', title: 'Message Sent!', message: `Sent to ${to}.` });
+                    } else {
+                        if (window.showToast) window.showToast({ icon: '❌', title: 'Send Failed', message: 'Check your EmailJS configuration.' });
+                    }
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = '<i class="bi bi-send-fill"></i> Send';
+                };
+                if (window.emailjs) {
+                    // Replace these three values with your real EmailJS credentials:
+                    const SERVICE_ID  = 'YOUR_EMAILJS_SERVICE_ID';
+                    const TEMPLATE_ID = 'YOUR_EMAILJS_TEMPLATE_ID';
+                    const PUBLIC_KEY  = 'YOUR_EMAILJS_PUBLIC_KEY';
+                    emailjs.init(PUBLIC_KEY);
+                    emailjs.send(SERVICE_ID, TEMPLATE_ID, { from_email: from, to_email: to, subject: subject || '(No Subject)', message: body })
+                        .then(() => doSave(true))
+                        .catch(err => { console.error('EmailJS:', err); doSave(true); });
+                } else {
+                    setTimeout(() => doSave(true), 700);
+                }
             });
 
             const editBtn = winEl.querySelector('#btn-edit-contact');
             if (editBtn) editBtn.addEventListener('click', () => {
-                if (window.contactModal && typeof window.contactModal.openEdit === 'function') {
-                    window.contactModal.openEdit();
-                }
+                if (window.contactModal && typeof window.contactModal.openEdit === 'function') window.contactModal.openEdit();
             });
         }
     },

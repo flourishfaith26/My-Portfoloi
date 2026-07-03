@@ -69,14 +69,19 @@ window.portfolioData = portfolioData;
 
     function saveProfile(data) {
         try {
-            // store only overrides to keep storage small
+            // store all overrides including blog so notes survive page reloads
             const toSave = {
                 name: data.name,
                 title: data.title,
                 bio: data.bio,
                 avatar: data.avatar,
                 contact: data.contact,
-                skills: data.skills
+                skills: data.skills,
+                experience: data.experience,
+                education: data.education,
+                projects: data.projects,
+                gallery: data.gallery,
+                blog: data.blog
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
             window.portfolioData = { ...window.portfolioData, ...data };

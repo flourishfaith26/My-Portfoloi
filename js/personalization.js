@@ -1,4 +1,4 @@
-// js/personalization.js
+﻿// js/personalization.js
 
 const defaultThemeState = {
     wallpaper: {
@@ -176,464 +176,445 @@ window.loadTheme();
 // --- Personalize App UI Registration ---
 window.apps = window.apps || {};
 window.apps['personalize'] = {
-    title: "Settings — Personalization",
-    icon: '🎨',
-    width: 860,
-    height: 580,
+    title: "Settings â€” Personalization",
+    icon: 'ðŸŽ¨',
+    width: 920,
+    height: 640,
     html: `
-        <div class="d-flex h-100 text-white" id="personalize-app">
-            <div class="p-3 d-flex flex-column gap-1" style="width: 220px; background: rgba(0,0,0,0.2); border-right: 1px solid var(--win-border);">
-                <h6 class="mb-3 px-2 text-white-50">Personalization</h6>
-                <div class="settings-nav-item active" data-target="background">🖼️ Background</div>
-                <div class="settings-nav-item" data-target="colors">🎨 Colors</div>
-                <div class="settings-nav-item" data-target="themes">🌑 Themes</div>
-                <div class="settings-nav-item" data-target="lockscreen">🔒 Lock screen</div>
-                <div class="settings-nav-item" data-target="fonts">🖋️ Fonts</div>
-                <div class="settings-nav-item" data-target="effects">✨ Effects</div>
+        <div class="pers-app-root" id="personalize-app">
+            <div class="pers-sidebar">
+                <div class="pers-sidebar-brand"><i class="bi bi-palette-fill"></i><span>Personalization</span></div>
+                <div class="pers-nav-item active" data-target="background"><i class="bi bi-image"></i><span>Background</span></div>
+                <div class="pers-nav-item" data-target="colors"><i class="bi bi-palette2"></i><span>Colors</span></div>
+                <div class="pers-nav-item" data-target="themes"><i class="bi bi-moon-stars"></i><span>Themes</span></div>
+                <div class="pers-nav-item" data-target="lockscreen"><i class="bi bi-lock"></i><span>Lock screen</span></div>
+                <div class="pers-nav-item" data-target="fonts"><i class="bi bi-fonts"></i><span>Fonts</span></div>
+                <div class="pers-nav-item" data-target="effects"><i class="bi bi-stars"></i><span>Effects</span></div>
+                <div class="pers-sidebar-spacer"></div>
+                <button class="pers-reset-btn" id="pers-reset-btn"><i class="bi bi-arrow-counterclockwise"></i> Restore defaults</button>
             </div>
-            <div class="flex-grow-1 d-flex flex-column overflow-hidden position-relative">
-                <!-- Live Preview Bar -->
-                <div class="p-4 pb-0">
-                    <div class="position-relative overflow-hidden rounded shadow-sm d-flex align-items-end justify-content-center" id="pers-live-preview" style="height: 120px; border: 1px solid var(--win-border); background-size: cover; background-position: center;">
-                        <div class="w-100 position-absolute bottom-0" style="height: 18%; background: var(--win-taskbar-bg); backdrop-filter: blur(10px); border-top: 1px solid var(--win-border); display: flex; align-items: center; justify-content: center;">
-                            <div style="width: 8px; height: 3px; background: var(--win-accent); border-radius: 2px;"></div>
-                        </div>
-                        <div class="position-absolute shadow-sm" style="width: 120px; height: 80px; left: 20%; top: 20px; background: var(--win-window-bg); border-radius: var(--win-radius); border: 1px solid var(--win-border); backdrop-filter: blur(10px);"></div>
+            <div class="pers-main-area">
+                <div class="pers-preview-bar">
+                    <div class="pers-preview-screen" id="pers-live-preview">
+                        <div class="pers-preview-win-mock"></div>
+                        <div class="pers-preview-taskbar-mock"><div class="pers-preview-accent-dot" id="pers-accent-dot"></div></div>
                     </div>
-                    <div class="text-center mt-2 small text-white-50" id="pers-theme-label">Windows 11 Custom</div>
+                    <div class="pers-preview-label">Live Preview</div>
                 </div>
-                
-                <!-- Content -->
-                <div class="flex-grow-1 p-4 overflow-auto position-relative" id="pers-content-container"></div>
-                
-                <div class="p-3 border-top d-flex justify-content-end" style="border-color: var(--win-border);">
-                    <button class="btn btn-sm btn-outline-danger" id="pers-reset-btn">Restore defaults</button>
-                </div>
+                <div class="pers-content" id="pers-content-area"></div>
             </div>
         </div>
+        <style>
+        .pers-app-root{display:flex;height:100%;background:rgba(28,28,35,0.97);color:#fff;font-family:var(--win-font,'Segoe UI Variable',sans-serif);overflow:hidden;border-radius:8px}
+        .pers-sidebar{width:210px;min-width:210px;background:rgba(20,20,27,0.9);border-right:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;padding:16px 0;gap:2px}
+        .pers-sidebar-brand{display:flex;align-items:center;gap:10px;padding:8px 18px 14px;font-weight:600;font-size:1rem;color:#fff;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:8px}
+        .pers-sidebar-brand i{font-size:1.2rem;color:var(--win-accent,#0078D4)}
+        .pers-nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;border-radius:6px;margin:0 8px;transition:background .15s;font-size:.9rem;color:rgba(255,255,255,0.75)}
+        .pers-nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+        .pers-nav-item.active{background:rgba(0,120,212,0.2);color:#fff;font-weight:500}
+        .pers-nav-item.active i{color:var(--win-accent,#0078D4)}
+        .pers-sidebar-spacer{flex:1}
+        .pers-reset-btn{margin:0 10px 10px;padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);border-radius:6px;cursor:pointer;font-size:.82rem;transition:all .15s}
+        .pers-reset-btn:hover{background:rgba(255,80,80,0.15);border-color:rgba(255,80,80,0.3);color:#ff6b6b}
+        .pers-main-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+        .pers-preview-bar{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(0,0,0,0.2)}
+        .pers-preview-screen{width:120px;height:70px;border-radius:6px;overflow:hidden;border:2px solid rgba(255,255,255,0.15);position:relative;background:linear-gradient(135deg,#0a0a2e,#0078D4);flex-shrink:0}
+        .pers-preview-win-mock{position:absolute;top:8px;left:8px;right:8px;height:30px;background:rgba(32,32,40,0.85);border-radius:4px;border:1px solid rgba(255,255,255,0.1)}
+        .pers-preview-taskbar-mock{position:absolute;bottom:0;left:0;right:0;height:16px;background:rgba(20,20,28,0.85);display:flex;align-items:center;padding:0 6px;gap:4px}
+        .pers-preview-accent-dot{width:8px;height:8px;border-radius:50%;background:var(--win-accent,#0078D4)}
+        .pers-preview-label{font-size:.75rem;color:rgba(255,255,255,0.4)}
+        .pers-content{flex:1;overflow-y:auto;padding:20px 24px}
+        .pers-content::-webkit-scrollbar{width:6px}.pers-content::-webkit-scrollbar-track{background:transparent}.pers-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+        .pers-section-header{font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:10px}
+        .pers-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;overflow:hidden;margin-bottom:14px}
+        .pers-card-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
+        .pers-divider{border:none;border-top:1px solid rgba(255,255,255,0.06);margin:0}
+        .pers-row-info{flex:1}
+        .pers-row-title{font-size:.9rem;font-weight:500;color:#fff}
+        .pers-row-desc{font-size:.78rem;color:rgba(255,255,255,0.45);margin-top:2px}
+        .pers-select{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#fff;padding:6px 10px;border-radius:6px;font-size:.85rem;cursor:pointer;outline:none}
+        .pers-select:focus{border-color:var(--win-accent,#0078D4)}
+        .pers-select option{background:#1c1c23;color:#fff}
+        .pers-toggle{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;cursor:pointer}
+        .pers-toggle input{opacity:0;width:0;height:0}
+        .pers-toggle-track{position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:12px;transition:background .2s}
+        .pers-toggle input:checked+.pers-toggle-track{background:var(--win-accent,#0078D4)}
+        .pers-toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+        .pers-toggle input:checked+.pers-toggle-track .pers-toggle-thumb{transform:translateX(20px)}
+        .pers-slider{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer}
+        .pers-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--win-accent,#0078D4);cursor:pointer;border:2px solid #fff}
+        .pers-slider-val{font-size:.82rem;color:rgba(255,255,255,0.6);white-space:nowrap;min-width:36px;text-align:right}
+        /* Background grid */
+        .pers-type-tabs{display:flex;gap:8px;margin-bottom:14px}
+        .pers-type-tab{padding:6px 14px;border-radius:20px;font-size:.82rem;cursor:pointer;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.04);transition:all .15s}
+        .pers-type-tab.active,.pers-type-tab:hover{background:rgba(0,120,212,0.2);border-color:var(--win-accent,#0078D4);color:#fff}
+        .pers-wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+        .pers-wp-item{cursor:pointer;border-radius:8px;overflow:hidden;border:2px solid transparent;transition:all .15s}
+        .pers-wp-item:hover,.pers-wp-item.active{border-color:var(--win-accent,#0078D4);transform:scale(1.04)}
+        .pers-wp-thumb{width:100%;height:68px;border-radius:5px}
+        .pers-wp-label{font-size:.72rem;text-align:center;padding:4px 2px;color:rgba(255,255,255,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pers-browse-label{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px dashed rgba(255,255,255,0.2);border-radius:6px;cursor:pointer;font-size:.84rem;color:rgba(255,255,255,0.6);transition:all .15s;margin-bottom:10px}
+        .pers-browse-label:hover{border-color:var(--win-accent,#0078D4);color:#fff;background:rgba(0,120,212,0.1)}
+        /* Accent grid */
+        .pers-accent-grid{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+        .pers-accent-swatch{width:34px;height:34px;border-radius:6px;cursor:pointer;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .15s}
+        .pers-accent-swatch:hover,.pers-accent-swatch.active{border-color:#fff;transform:scale(1.1)}
+        /* Themes grid */
+        .pers-theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+        .pers-theme-card{border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,0.08);transition:all .15s;position:relative}
+        .pers-theme-card:hover,.pers-theme-card.active{border-color:var(--win-accent,#0078D4)}
+        .pers-theme-preview{height:80px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px}
+        .pers-theme-win-mock{flex:1;background:rgba(255,255,255,0.12);border-radius:3px;margin-bottom:4px}
+        .pers-theme-bar{height:10px;border-radius:2px}
+        .pers-theme-name{font-size:.78rem;text-align:center;padding:6px 4px;background:rgba(0,0,0,0.3);color:rgba(255,255,255,0.8)}
+        .pers-theme-check{position:absolute;top:6px;right:6px;color:var(--win-accent,#0078D4);font-size:.9rem;background:rgba(0,0,0,0.6);border-radius:50%;padding:2px}
+        /* Lock screen preview */
+        .pers-lock-preview{border-radius:8px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+        .pers-lock-clock{font-size:2.2rem;font-weight:300;letter-spacing:.05em;color:#fff;line-height:1}
+        .pers-lock-date{font-size:.82rem;color:rgba(255,255,255,0.7);margin-top:4px}
+        /* Font preview */
+        .pers-font-preview{padding:14px 16px;font-size:1.05rem;line-height:1.6;color:rgba(255,255,255,0.85)}
+        /* Confirm dialog */
+        .pers-confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+        .pers-confirm-box{background:#1e1e28;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:24px 28px;min-width:320px;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.6)}
+        .pers-confirm-preview{width:100%;height:80px;border-radius:6px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.1)}
+        .pers-confirm-title{font-weight:600;margin-bottom:6px}
+        .pers-confirm-desc{font-size:.85rem;color:rgba(255,255,255,0.5);margin-bottom:20px}
+        .pers-confirm-btns{display:flex;gap:10px;justify-content:flex-end}
+        .pers-confirm-btns button{padding:8px 18px;border-radius:6px;font-size:.88rem;cursor:pointer;border:none;transition:all .15s}
+        .pers-btn-cancel{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.75)}
+        .pers-btn-cancel:hover{background:rgba(255,255,255,0.14)}
+        .pers-btn-apply{background:var(--win-accent,#0078D4);color:#fff}
+        .pers-btn-apply:hover{opacity:.88}
+        </style>
     `,
-    init: function(winEl) {
-        const navItems = winEl.querySelectorAll('.settings-nav-item');
-        const container = winEl.querySelector('#pers-content-container');
-        const preview = winEl.querySelector('#pers-live-preview');
-        
+    init(winEl) {
+        const container  = winEl.querySelector('#pers-content-area');
+        const navItems   = winEl.querySelectorAll('.pers-nav-item');
+        const livePreview = winEl.querySelector('#pers-live-preview');
+        const accentDot   = winEl.querySelector('#pers-accent-dot');
+
+        // â”€â”€ Live preview updater â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const updateLivePreview = () => {
             const st = window.themeState;
-            if (st.wallpaper.type === 'gradient') {
-                preview.style.backgroundImage = st.wallpaper.value;
-                preview.style.backgroundColor = 'transparent';
-            } else if (st.wallpaper.type === 'solid') {
-                preview.style.backgroundImage = 'none';
-                preview.style.backgroundColor = st.wallpaper.value;
+            if (st.wallpaper.type === 'solid') {
+                livePreview.style.backgroundImage = 'none';
+                livePreview.style.backgroundColor = st.wallpaper.value;
+            } else if (st.wallpaper.type === 'gradient') {
+                livePreview.style.backgroundImage = st.wallpaper.value;
+                livePreview.style.backgroundColor = '';
+            } else {
+                livePreview.style.backgroundImage = `url('${st.wallpaper.value}')`;
+                livePreview.style.backgroundSize = 'cover';
+                livePreview.style.backgroundColor = '';
             }
+            accentDot.style.background = st.colors.accent;
+            winEl.querySelector('.pers-preview-win-mock').style.background =
+                st.colors.appMode === 'light' ? 'rgba(240,240,244,0.9)' : 'rgba(32,32,40,0.85)';
         };
 
+        // â”€â”€ Wallpaper confirmation dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        const confirmWallpaper = (name, cssBackground, onApply) => {
+            const overlay = document.createElement('div');
+            overlay.className = 'pers-confirm-overlay';
+            overlay.innerHTML = `
+                <div class="pers-confirm-box">
+                    <div class="pers-confirm-preview" id="wp-conf-prev"></div>
+                    <div class="pers-confirm-title">Apply wallpaper?</div>
+                    <div class="pers-confirm-desc">"${name}" will be set as your desktop background.</div>
+                    <div class="pers-confirm-btns">
+                        <button class="pers-btn-cancel">Cancel</button>
+                        <button class="pers-btn-apply">Apply</button>
+                    </div>
+                </div>`;
+            overlay.querySelector('#wp-conf-prev').style.background = cssBackground;
+            overlay.querySelector('.pers-btn-cancel').onclick = () => overlay.remove();
+            overlay.querySelector('.pers-btn-apply').onclick  = () => { onApply(); overlay.remove(); };
+            document.body.appendChild(overlay);
+        };
+
+        // â”€â”€ Background â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const renderBackground = () => {
             const st = window.themeState;
             container.innerHTML = `
-                <h4 class="mb-4">Personalize your background</h4>
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Background Type</label>
-                    <select class="form-select win-input w-50" id="bg-type">
-                        <option value="picture" ${st.wallpaper.type === 'picture' ? 'selected' : ''}>Picture</option>
-                        <option value="solid" ${st.wallpaper.type === 'solid' ? 'selected' : ''}>Solid Color</option>
-                        <option value="gradient" ${st.wallpaper.type === 'gradient' ? 'selected' : ''}>Gradient (Built-in)</option>
-                        <option value="slideshow" ${st.wallpaper.type === 'slideshow' ? 'selected' : ''}>Slideshow</option>
-                    </select>
+                <div class="pers-section-header">Wallpaper type</div>
+                <div class="pers-type-tabs">
+                    <div class="pers-type-tab ${st.wallpaper.type==='gradient'  ?'active':''}" data-type="gradient">Gradient</div>
+                    <div class="pers-type-tab ${st.wallpaper.type==='solid'     ?'active':''}" data-type="solid">Solid color</div>
+                    <div class="pers-type-tab ${st.wallpaper.type==='picture'   ?'active':''}" data-type="picture">Picture</div>
+                    <div class="pers-type-tab ${st.wallpaper.type==='slideshow' ?'active':''}" data-type="slideshow">Slideshow</div>
                 </div>
-                <div id="bg-content-area" class="row row-cols-4 g-3"></div>
-            `;
-            
-            const area = container.querySelector('#bg-content-area');
-            const typeSel = container.querySelector('#bg-type');
-            
-            const renderOptions = () => {
-                if (typeSel.value === 'gradient') {
-                    const grads = [
-                        {l: 'Bloom', v: 'linear-gradient(135deg, #0a0a2e 0%, #1a1a6e 30%, #0078D4 60%, #00b4d8 100%)'},
-                        {l: 'Sunrise', v: 'linear-gradient(160deg, #0d0221 0%, #3a0ca3 30%, #f72585 65%, #ff9e00 100%)'},
-                        {l: 'Forest', v: 'linear-gradient(135deg, #0d1b0e 0%, #1b4332 40%, #40916c 75%, #95d5b2 100%)'},
-                        {l: 'Midnight', v: 'linear-gradient(135deg, #050510 0%, #1e0338 40%, #4a0e8f 70%, #7209b7 100%)'}
-                    ];
-                    area.innerHTML = grads.map(g => `
-                        <div class="col">
-                            <div class="wallpaper-thumb ${st.wallpaper.value === g.v ? 'selected' : ''}" style="background: ${g.v}; border-radius: 8px; cursor: pointer;" data-val="${g.v}"></div>
-                            <div class="small text-center mt-1 text-white-50">${g.l}</div>
-                        </div>
-                    `).join('');
-                } else if (typeSel.value === 'solid') {
-                    const colors = ['#000000', '#1a1a1a', '#0078D4', '#7209B7', '#40916C', '#E63946'];
-                    area.innerHTML = colors.map(c => `
-                        <div class="col">
-                            <div class="wallpaper-thumb ${st.wallpaper.value === c ? 'selected' : ''}" style="background: ${c}; border-radius: 8px; cursor: pointer;" data-val="${c}"></div>
-                        </div>
-                    `).join('');
-                } else if (typeSel.value === 'picture') {
-                    const pics = [
-                        {l: 'Abstract Blue', v: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2560'},
-                        {l: 'Mountain Peak', v: 'https://images.unsplash.com/photo-1506744626753-140161eb3d48?q=80&w=2560'},
-                        {l: 'Deep Space', v: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2560'},
-                        {l: 'Neon City', v: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2560'},
-                        {l: 'Minimal Dark', v: 'https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=2560'},
-                        {l: 'Ocean Sunset', v: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2560'}
-                    ];
-                    let picHTML = pics.map(p => `
-                        <div class="col">
-                            <div class="wallpaper-thumb ${st.wallpaper.value === p.v ? 'selected' : ''}" style="background: url('${p.v}') center/cover; border-radius: 8px; cursor: pointer; height: 100px;" data-val="${p.v}"></div>
-                            <div class="small text-center mt-1 text-white-50">${p.l}</div>
-                        </div>
-                    `).join('');
+                <div class="pers-section-header">Choose a background</div>
+                <div id="pers-wp-options"></div>`;
 
-                    area.innerHTML = `
-                        <div class="col-12 mb-3">
-                            <label class="btn btn-outline-light btn-sm w-50">
-                                Browse custom photos...
-                                <input type="file" class="d-none" accept="image/*" id="bg-upload">
-                            </label>
-                        </div>
-                        ${picHTML}
-                    `;
-                    container.querySelector('#bg-upload').addEventListener('change', e => {
-                        const file = e.target.files[0];
-                        if (file) {
-                            const reader = new FileReader();
-                            reader.onload = ev => {
-                                const img = new Image();
-                                img.onload = () => {
-                                    const canvas = document.createElement('canvas');
-                                    let w = img.width, h = img.height;
-                                    // Limit size to max 1280 width to guarantee it survives localStorage quota limits
-                                    if (w > 1280) {
-                                        h = Math.round((1280 / w) * h);
-                                        w = 1280;
-                                    }
-                                    canvas.width = w; canvas.height = h;
-                                    const ctx = canvas.getContext('2d');
-                                    ctx.drawImage(img, 0, 0, w, h);
-                                    
+            const area = container.querySelector('#pers-wp-options');
+            let currentType = st.wallpaper.type;
+
+            const renderOptions = () => {
+                area.innerHTML = '';
+                area.className = 'pers-wp-grid';
+                if (currentType === 'gradient') {
+                    const grads = [
+                        {l:'Bloom',    v:'linear-gradient(135deg,#0a0a2e 0%,#1a1a6e 30%,#0078D4 60%,#00b4d8 100%)'},
+                        {l:'Sunrise',  v:'linear-gradient(160deg,#0d0221 0%,#3a0ca3 30%,#f72585 65%,#ff9e00 100%)'},
+                        {l:'Forest',   v:'linear-gradient(135deg,#0d1b0e 0%,#1b4332 40%,#40916c 75%,#95d5b2 100%)'},
+                        {l:'Midnight', v:'linear-gradient(135deg,#050510 0%,#1e0338 40%,#4a0e8f 70%,#7209b7 100%)'},
+                        {l:'Aurora',   v:'linear-gradient(135deg,#001524 0%,#15616d 40%,#78290f 80%,#ff7d00 100%)'},
+                        {l:'Ember',    v:'linear-gradient(135deg,#03071e 0%,#370617 30%,#e85d04 70%,#faa307 100%)'},
+                    ];
+                    area.innerHTML = grads.map(g=>`<div class="pers-wp-item ${st.wallpaper.value===g.v?'active':''}" data-val="${encodeURIComponent(g.v)}" title="${g.l}"><div class="pers-wp-thumb" style="background:${g.v}"></div><div class="pers-wp-label">${g.l}</div></div>`).join('');
+                } else if (currentType === 'solid') {
+                    const cols = ['#000000','#1a1a1a','#0d1b2a','#0078D4','#7209B7','#40916C','#E63946','#3a0ca3','#f3722c','#264653'];
+                    area.innerHTML = cols.map(c=>`<div class="pers-wp-item ${st.wallpaper.value===c?'active':''}" data-val="${c}" title="${c}"><div class="pers-wp-thumb" style="background:${c}"></div></div>`).join('');
+                } else if (currentType === 'picture') {
+                    const pics = [
+                        {l:'Abstract Blue', v:'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200'},
+                        {l:'Mountain Peak', v:'https://images.unsplash.com/photo-1506744626753-140161eb3d48?q=80&w=1200'},
+                        {l:'Deep Space',    v:'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200'},
+                        {l:'Neon City',     v:'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1200'},
+                        {l:'Minimal Dark',  v:'https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=1200'},
+                        {l:'Ocean Sunset',  v:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200'},
+                    ];
+                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-folder2-open"></i> Browse photosâ€¦<input type="file" accept="image/*" class="d-none" id="bg-file-input"></label>`
+                        + pics.map(p=>`<div class="pers-wp-item ${st.wallpaper.value===p.v?'active':''}" data-val="${encodeURIComponent(p.v)}" title="${p.l}"><div class="pers-wp-thumb" style="background:url('${p.v}') center/cover"></div><div class="pers-wp-label">${p.l}</div></div>`).join('');
+                    area.querySelector('#bg-file-input').addEventListener('change', e => {
+                        const file = e.target.files[0]; if (!file) return;
+                        const rdr = new FileReader();
+                        rdr.onload = ev => {
+                            const img = new Image();
+                            img.onload = () => {
+                                const c = document.createElement('canvas');
+                                let w = img.width, h = img.height;
+                                if (w > 1280) { h = Math.round(1280/w*h); w = 1280; }
+                                c.width = w; c.height = h;
+                                c.getContext('2d').drawImage(img,0,0,w,h);
+                                const url = c.toDataURL('image/jpeg',0.7);
+                                confirmWallpaper('Custom Photo',`url('${url}') center/cover`, () => {
                                     window.themeState.wallpaper.type = 'picture';
-                                    window.themeState.wallpaper.value = canvas.toDataURL('image/jpeg', 0.6);
-                                    window.saveTheme();
-                                    updateLivePreview();
-                                };
-                                img.src = ev.target.result;
+                                    window.themeState.wallpaper.value = url;
+                                    window.saveTheme(); updateLivePreview(); renderOptions();
+                                });
                             };
-                            reader.readAsDataURL(file);
-                        }
+                            img.src = ev.target.result;
+                        };
+                        rdr.readAsDataURL(file);
                     });
-                } else if (typeSel.value === 'slideshow') {
-                    area.innerHTML = `
-                        <div class="col-12 mb-3">
-                            <label class="btn btn-outline-light btn-sm w-50">
-                                Add images for Slideshow
-                                <input type="file" class="d-none" accept="image/*" multiple id="bg-upload-multi">
-                            </label>
-                            <div class="small text-white-50 mt-2">${st.wallpaper.slideshow.images.length} images currently loaded</div>
-                        </div>
-                    `;
-                    container.querySelector('#bg-upload-multi').addEventListener('change', e => {
-                        const files = Array.from(e.target.files);
-                        if (files.length > 0) {
-                            Promise.all(files.map(f => new Promise(res => {
-                                const r = new FileReader();
-                                r.onload = ev => {
-                                    const img = new Image();
-                                    img.onload = () => {
-                                        const canvas = document.createElement('canvas');
-                                        let w = img.width, h = img.height;
-                                        if (w > 1920) {
-                                            h = Math.round((1920 / w) * h);
-                                            w = 1920;
-                                        }
-                                        canvas.width = w; canvas.height = h;
-                                        const ctx = canvas.getContext('2d');
-                                        ctx.drawImage(img, 0, 0, w, h);
-                                        res(canvas.toDataURL('image/jpeg', 0.85));
-                                    };
-                                    img.src = ev.target.result;
-                                };
-                                r.readAsDataURL(f);
-                            }))).then(base64s => {
-                                window.themeState.wallpaper.slideshow.images = base64s;
+                } else if (currentType === 'slideshow') {
+                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-images"></i> Add slideshow imagesâ€¦<input type="file" accept="image/*" multiple class="d-none" id="bg-slide-input"></label><div style="font-size:.8rem;color:rgba(255,255,255,0.4);margin-top:6px">${st.wallpaper.slideshow.images.length} image(s) loaded</div>`;
+                    area.querySelector('#bg-slide-input').addEventListener('change', e => {
+                        const files = Array.from(e.target.files); if (!files.length) return;
+                        Promise.all(files.map(f=>new Promise(res=>{
+                            const r=new FileReader();
+                            r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>1920){h=Math.round(1920/w*h);w=1920;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',0.8));};img.src=ev.target.result;};
+                            r.readAsDataURL(f);
+                        }))).then(imgs => {
+                            confirmWallpaper('Slideshow',`url('${imgs[0]}') center/cover`, () => {
+                                window.themeState.wallpaper.slideshow.images = imgs;
                                 window.themeState.wallpaper.slideshow.currentIndex = 0;
                                 window.themeState.wallpaper.type = 'slideshow';
-                                window.themeState.wallpaper.value = base64s[0];
-                                window.saveTheme();
-                                updateLivePreview();
-                                renderOptions();
+                                window.themeState.wallpaper.value = imgs[0];
+                                window.saveTheme(); updateLivePreview(); renderOptions();
                             });
-                        }
+                        });
                     });
                 }
-                
-                area.querySelectorAll('.wallpaper-thumb').forEach(t => {
-                    t.addEventListener('click', (e) => {
-                        window.themeState.wallpaper.type = typeSel.value;
-                        window.themeState.wallpaper.value = e.target.getAttribute('data-val');
-                        window.saveTheme();
-                        updateLivePreview();
-                        renderOptions();
+                // Click to confirm & apply any preset
+                area.querySelectorAll('.pers-wp-item[data-val]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const val = decodeURIComponent(el.getAttribute('data-val'));
+                        const thumb = el.querySelector('.pers-wp-thumb');
+                        confirmWallpaper(el.title||val, thumb ? thumb.style.background : val, () => {
+                            window.themeState.wallpaper.type  = currentType;
+                            window.themeState.wallpaper.value = val;
+                            window.saveTheme(); updateLivePreview(); renderOptions();
+                        });
                     });
                 });
             };
-            
-            typeSel.addEventListener('change', () => {
-                window.themeState.wallpaper.type = typeSel.value;
-                if (typeSel.value === 'solid') window.themeState.wallpaper.value = '#000000';
-                else if (typeSel.value === 'gradient') window.themeState.wallpaper.value = 'linear-gradient(135deg, #0a0a2e 0%, #1a1a6e 30%, #0078D4 60%, #00b4d8 100%)';
-                // keep previous value for picture/slideshow
-                window.saveTheme();
-                updateLivePreview();
-                renderOptions();
+
+            // Tab switching
+            container.querySelectorAll('.pers-type-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    container.querySelectorAll('.pers-type-tab').forEach(t=>t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentType = tab.dataset.type;
+                    window.themeState.wallpaper.type = currentType;
+                    if (currentType==='solid')    window.themeState.wallpaper.value='#000000';
+                    if (currentType==='gradient')  window.themeState.wallpaper.value='linear-gradient(135deg,#0a0a2e 0%,#1a1a6e 30%,#0078D4 60%,#00b4d8 100%)';
+                    window.saveTheme(); updateLivePreview(); renderOptions();
+                });
             });
             renderOptions();
         };
 
+        // â”€â”€ Colors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const renderColors = () => {
-            const accents = ['#FFB900', '#F7630C', '#D13438', '#FF4343', '#E74856', '#C30052', '#BF0077', '#9A0089', '#744DA9', '#107C10', '#0078D4', '#0091FF', '#4CC9F0', '#2DC653', '#40916C', '#7209B7', '#F72585'];
-            let accentHTML = `<div class="mb-4"><label class="form-label text-white-50 small mb-2">Accent color</label><div class="d-flex flex-wrap gap-2">`;
-            accents.forEach(c => {
-                accentHTML += `<div class="wallpaper-thumb ${window.themeState.colors.accent === c ? 'selected' : ''}" style="background: ${c}; width: 36px; height: 36px; border-radius: 4px; border-width: 2px;" data-acc="${c}"></div>`;
-            });
-            accentHTML += `</div></div>`;
-
-            container.innerHTML = `
-                <h4 class="mb-4">Colors</h4>
-                ${accentHTML}
-                <div class="mb-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="fw-bold">Transparency effects</div>
-                        <div class="small text-white-50">Windows and taskbar appear translucent</div>
-                    </div>
-                    <div class="form-check form-switch fs-4">
-                        <input class="form-check-input" type="checkbox" id="transparency-toggle" ${window.themeState.colors.transparency ? 'checked' : ''}>
-                    </div>
+            const ACCENTS=['#FFB900','#F7630C','#D13438','#FF4343','#E74856','#C30052','#BF0077','#9A0089','#744DA9','#107C10','#0078D4','#0091FF','#4CC9F0','#2DC653','#40916C','#7209B7','#F72585'];
+            container.innerHTML=`
+                <div class="pers-section-header">Accent color</div>
+                <div class="pers-card">
+                    <div class="pers-accent-grid">${ACCENTS.map(c=>`<div class="pers-accent-swatch ${window.themeState.colors.accent===c?'active':''}" style="background:${c}" data-c="${c}" title="${c}">${window.themeState.colors.accent===c?'<i class="bi bi-check-lg"></i>':''}</div>`).join('')}</div>
                 </div>
-
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Choose your color mode</label>
-                    <select class="form-select win-input w-50" id="color-mode">
-                        <option value="dark" ${window.themeState.colors.mode === 'dark' ? 'selected' : ''}>Dark</option>
-                        <option value="light" ${window.themeState.colors.mode === 'light' ? 'selected' : ''}>Light</option>
-                    </select>
-                </div>
-            `;
-            
-            container.querySelectorAll('.wallpaper-thumb').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    window.themeState.colors.accent = e.target.getAttribute('data-acc');
-                    window.saveTheme();
-                    updateLivePreview();
-                    renderColors();
-                });
+                <div class="pers-section-header mt-3">Appearance</div>
+                <div class="pers-card">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Transparency effects</div><div class="pers-row-desc">Windows and surfaces appear translucent</div></div>
+                        <label class="pers-toggle"><input type="checkbox" id="transparency-toggle" ${window.themeState.colors.transparency?'checked':''}><span class="pers-toggle-track"><span class="pers-toggle-thumb"></span></span></label>
+                    </div>
+                    <hr class="pers-divider">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Color mode</div><div class="pers-row-desc">Choose light or dark for apps and surfaces</div></div>
+                        <select class="pers-select" id="color-mode">
+                            <option value="dark"  ${window.themeState.colors.mode==='dark' ?'selected':''}>Dark</option>
+                            <option value="light" ${window.themeState.colors.mode==='light'?'selected':''}>Light</option>
+                        </select>
+                    </div>
+                </div>`;
+            container.querySelectorAll('.pers-accent-swatch').forEach(sw=>{
+                sw.addEventListener('click',()=>{window.themeState.colors.accent=sw.dataset.c;window.saveTheme();updateLivePreview();renderColors();});
             });
-
-            container.querySelector('#transparency-toggle').addEventListener('change', (e) => {
-                window.themeState.colors.transparency = e.target.checked;
-                window.saveTheme();
-                updateLivePreview();
-            });
-
-            container.querySelector('#color-mode').addEventListener('change', (e) => {
-                window.themeState.colors.mode = e.target.value;
-                window.themeState.colors.appMode = e.target.value;
-                window.themeState.colors.windowsMode = e.target.value;
-                window.saveTheme();
-                updateLivePreview();
-            });
+            container.querySelector('#transparency-toggle').addEventListener('change',e=>{window.themeState.colors.transparency=e.target.checked;window.saveTheme();});
+            container.querySelector('#color-mode').addEventListener('change',e=>{window.themeState.colors.mode=window.themeState.colors.appMode=window.themeState.colors.windowsMode=e.target.value;window.saveTheme();});
         };
 
+        // â”€â”€ Themes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const renderThemes = () => {
-            container.innerHTML = `
-                <h4 class="mb-4">Themes</h4>
-                <div class="row row-cols-3 g-3" id="themes-grid"></div>
-            `;
-            const themes = [
-                { id: 'win11-dark', name: 'Windows 11 Dark', bg: 'linear-gradient(135deg, #0a0a2e 0%, #1a1a6e 30%, #0078D4 60%, #00b4d8 100%)', acc: '#0078D4', mode: 'dark', blur: true },
-                { id: 'win11-light', name: 'Windows 11 Light', bg: 'linear-gradient(160deg, #03045e 0%, #0096c7 45%, #90e0ef 80%, #caf0f8 100%)', acc: '#0078D4', mode: 'light', blur: true },
-                { id: 'dev-dark', name: 'Developer Dark', bg: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%)', acc: '#2DC653', mode: 'dark', blur: false },
-                { id: 'cyberpunk', name: 'Neon Cyberpunk', bg: 'linear-gradient(135deg, #0d0221 0%, #0a0a2e 30%, #7209b7 60%, #f72585 85%)', acc: '#F72585', mode: 'dark', blur: true },
-                { id: 'midnight', name: 'Midnight Purple', bg: 'linear-gradient(135deg, #050510 0%, #1e0338 40%, #4a0e8f 70%, #7209b7 100%)', acc: '#7209B7', mode: 'dark', blur: true },
-                { id: 'sunrise', name: 'Sunrise Warm', bg: 'linear-gradient(160deg, #0d0221 0%, #3a0ca3 30%, #f72585 65%, #ff9e00 100%)', acc: '#FF8C00', mode: 'dark', blur: true }
+            const T=[
+                {id:'win11-dark', name:'Windows 11 Dark', bg:'linear-gradient(135deg,#0a0a2e,#0078D4)', acc:'#0078D4',mode:'dark'},
+                {id:'win11-light',name:'Windows 11 Light',bg:'linear-gradient(160deg,#0096c7,#caf0f8)', acc:'#0078D4',mode:'light'},
+                {id:'dev-dark',   name:'Developer Dark',  bg:'linear-gradient(135deg,#1a1a1a,#2d2d2d)', acc:'#2DC653',mode:'dark'},
+                {id:'cyberpunk',  name:'Neon Cyberpunk',  bg:'linear-gradient(135deg,#0d0221,#f72585)',  acc:'#F72585',mode:'dark'},
+                {id:'midnight',   name:'Midnight Purple', bg:'linear-gradient(135deg,#050510,#7209b7)',  acc:'#7209B7',mode:'dark'},
+                {id:'sunrise',    name:'Sunrise Warm',    bg:'linear-gradient(160deg,#0d0221,#ff9e00)',  acc:'#FF8C00',mode:'dark'},
             ];
-
-            container.querySelector('#themes-grid').innerHTML = themes.map(t => `
-                <div class="col">
-                    <div class="wallpaper-thumb ${window.themeState.theme === t.id ? 'selected' : ''}" style="background: ${t.bg}; height: 120px;" data-id="${t.id}"></div>
-                    <div class="text-center mt-2 small text-white-50">${t.name}</div>
-                </div>
-            `).join('');
-
-            container.querySelectorAll('.wallpaper-thumb').forEach(thumb => {
-                thumb.addEventListener('click', (e) => {
-                    const t = themes.find(x => x.id === e.target.getAttribute('data-id'));
-                    if(t) {
-                        window.themeState.theme = t.id;
-                        window.themeState.wallpaper.type = 'gradient';
-                        window.themeState.wallpaper.value = t.bg;
-                        window.themeState.colors.accent = t.acc;
-                        window.themeState.colors.mode = t.mode;
-                        window.themeState.colors.appMode = t.mode;
-                        window.themeState.colors.windowsMode = t.mode;
-                        window.themeState.colors.transparency = t.blur;
-                        if(t.id === 'dev-dark') window.themeState.fonts.family = 'JetBrains Mono';
-                        else window.themeState.fonts.family = 'Segoe UI Variable';
-                        window.saveTheme();
-                        updateLivePreview();
-                        renderThemes();
-                    }
+            container.innerHTML=`<div class="pers-section-header">Windows themes</div><div class="pers-theme-grid">${T.map(t=>`<div class="pers-theme-card ${window.themeState.theme===t.id?'active':''}" data-id="${t.id}"><div class="pers-theme-preview" style="background:${t.bg}"><div class="pers-theme-win-mock"></div><div class="pers-theme-bar" style="background:${t.acc}55"></div></div><div class="pers-theme-name">${t.name}</div>${window.themeState.theme===t.id?'<div class="pers-theme-check"><i class="bi bi-check-circle-fill"></i></div>':''}</div>`).join('')}</div>`;
+            container.querySelectorAll('.pers-theme-card').forEach(card=>{
+                card.addEventListener('click',()=>{
+                    const t=T.find(x=>x.id===card.dataset.id); if(!t) return;
+                    window.themeState.theme=t.id;
+                    window.themeState.wallpaper.type='gradient';
+                    window.themeState.wallpaper.value=t.bg;
+                    window.themeState.colors.accent=t.acc;
+                    window.themeState.colors.mode=window.themeState.colors.appMode=window.themeState.colors.windowsMode=t.mode;
+                    window.themeState.colors.transparency=true;
+                    window.saveTheme(); updateLivePreview(); renderThemes();
                 });
             });
         };
 
-        const renderFonts = () => {
-            container.innerHTML = `
-                <h4 class="mb-4">Fonts</h4>
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">System font</label>
-                    <select class="form-select win-input w-50" id="font-select">
-                        <option value="Segoe UI Variable" ${window.themeState.fonts.family === 'Segoe UI Variable' ? 'selected' : ''}>Segoe UI (Default)</option>
-                        <option value="Inter" ${window.themeState.fonts.family === 'Inter' ? 'selected' : ''}>Inter</option>
-                        <option value="Roboto" ${window.themeState.fonts.family === 'Roboto' ? 'selected' : ''}>Roboto</option>
-                        <option value="JetBrains Mono" ${window.themeState.fonts.family === 'JetBrains Mono' ? 'selected' : ''}>JetBrains Mono</option>
-                        <option value="DM Sans" ${window.themeState.fonts.family === 'DM Sans' ? 'selected' : ''}>DM Sans</option>
-                        <option value="Syne" ${window.themeState.fonts.family === 'Syne' ? 'selected' : ''}>Syne</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Text size scale (%)</label>
-                    <div class="d-flex align-items-center gap-3">
-                        <input type="range" class="form-range flex-grow-1" id="font-scale" min="80" max="130" step="5" value="${window.themeState.fonts.scale}">
-                        <span id="scale-val" style="width:40px;">${window.themeState.fonts.scale}%</span>
-                    </div>
-                </div>
-                <div class="p-4 rounded mt-4" style="background: var(--win-bg-hover);">
-                    <h5>The quick brown fox jumps over the lazy dog</h5>
-                    <p class="mb-0 text-white-50">1234567890 !@#$%^&*()</p>
-                </div>
-            `;
-
-            container.querySelector('#font-select').addEventListener('change', e => {
-                window.themeState.fonts.family = e.target.value;
-                window.saveTheme();
-            });
-
-            container.querySelector('#font-scale').addEventListener('input', e => {
-                container.querySelector('#scale-val').innerText = e.target.value + '%';
-                window.themeState.fonts.scale = e.target.value;
-                window.applyTheme(window.themeState);
-            });
-            container.querySelector('#font-scale').addEventListener('change', () => window.saveTheme());
-        };
-
-        const renderEffects = () => {
-            container.innerHTML = `
-                <h4 class="mb-4">Effects</h4>
-                
-                <div class="mb-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="fw-bold">Animation effects</div>
-                        <div class="small text-white-50">Enable smooth transitions and UI animations</div>
-                    </div>
-                    <div class="form-check form-switch fs-4">
-                        <input class="form-check-input" type="checkbox" id="anim-toggle" ${window.themeState.effects.animations ? 'checked' : ''}>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Corner radius (pixels)</label>
-                    <div class="d-flex align-items-center gap-3">
-                        <input type="range" class="form-range flex-grow-1" id="radius-slider" min="0" max="24" value="${window.themeState.effects.borderRadius}">
-                        <span id="radius-val" style="width:30px;">${window.themeState.effects.borderRadius}</span>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Window shadows</label>
-                    <select class="form-select win-input w-50" id="shadow-select">
-                        <option value="none" ${window.themeState.effects.shadows === 'none' ? 'selected' : ''}>None</option>
-                        <option value="subtle" ${window.themeState.effects.shadows === 'subtle' ? 'selected' : ''}>Subtle</option>
-                        <option value="normal" ${window.themeState.effects.shadows === 'normal' ? 'selected' : ''}>Normal</option>
-                        <option value="strong" ${window.themeState.effects.shadows === 'strong' ? 'selected' : ''}>Strong</option>
-                    </select>
-                </div>
-            `;
-
-            container.querySelector('#anim-toggle').addEventListener('change', e => {
-                window.themeState.effects.animations = e.target.checked;
-                window.saveTheme();
-            });
-
-            container.querySelector('#radius-slider').addEventListener('input', e => {
-                container.querySelector('#radius-val').innerText = e.target.value;
-                window.themeState.effects.borderRadius = e.target.value;
-                window.applyTheme(window.themeState);
-            });
-            container.querySelector('#radius-slider').addEventListener('change', () => window.saveTheme());
-
-            container.querySelector('#shadow-select').addEventListener('change', e => {
-                window.themeState.effects.shadows = e.target.value;
-                window.saveTheme();
-            });
-        };
-
+        // â”€â”€ Lock screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const renderLockscreen = () => {
-            container.innerHTML = `
-                <h4 class="mb-4">Lock screen</h4>
-                <div class="mb-4">
-                    <label class="form-label text-white-50 small mb-2">Clock style</label>
-                    <select class="form-select win-input w-50" id="clock-style">
-                        <option value="large" ${window.themeState.lockScreen.clockStyle === 'large' ? 'selected' : ''}>Large (Default)</option>
-                        <option value="small" ${window.themeState.lockScreen.clockStyle === 'small' ? 'selected' : ''}>Small</option>
-                        <option value="hidden" ${window.themeState.lockScreen.clockStyle === 'hidden' ? 'selected' : ''}>Hidden</option>
-                    </select>
-                </div>
-                <div class="mb-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="fw-bold">Show notifications on lock screen</div>
+            container.innerHTML=`
+                <div class="pers-section-header">Lock screen</div>
+                <div class="pers-card">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Clock style</div><div class="pers-row-desc">Size of the clock on the lock screen</div></div>
+                        <select class="pers-select" id="clock-style">
+                            <option value="large"  ${window.themeState.lockScreen.clockStyle==='large' ?'selected':''}>Large (default)</option>
+                            <option value="small"  ${window.themeState.lockScreen.clockStyle==='small' ?'selected':''}>Small</option>
+                            <option value="hidden" ${window.themeState.lockScreen.clockStyle==='hidden'?'selected':''}>Hidden</option>
+                        </select>
                     </div>
-                    <div class="form-check form-switch fs-4">
-                        <input class="form-check-input" type="checkbox" id="ls-notif-toggle" ${window.themeState.lockScreen.notifications ? 'checked' : ''}>
+                    <hr class="pers-divider">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Notifications on lock screen</div><div class="pers-row-desc">Show app notifications when locked</div></div>
+                        <label class="pers-toggle"><input type="checkbox" id="ls-notif-toggle" ${window.themeState.lockScreen.notifications?'checked':''}><span class="pers-toggle-track"><span class="pers-toggle-thumb"></span></span></label>
                     </div>
                 </div>
-                <div class="p-3 mt-4 rounded d-flex flex-column align-items-center justify-content-center text-center" style="height: 150px; background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=400') center/cover; position: relative; overflow: hidden;">
-                    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.3); border-radius: inherit;"></div>
-                    <div style="z-index: 1;">
-                        <h2 id="ls-preview-clock" class="fw-bold" style="font-size: ${window.themeState.lockScreen.clockStyle === 'large' ? '2.5rem' : (window.themeState.lockScreen.clockStyle === 'small' ? '1.5rem' : '0')}; display: ${window.themeState.lockScreen.clockStyle === 'hidden' ? 'none' : 'block'};">10:42</h2>
-                        <div class="mt-2 ${window.themeState.lockScreen.notifications ? '' : 'd-none'}" id="ls-preview-notif">
-                            <span class="badge bg-danger">1 new message</span>
+                <div class="pers-section-header mt-3">Preview</div>
+                <div class="pers-card">
+                    <div class="pers-lock-preview" style="background:linear-gradient(135deg,#0a0a2e,#0078D4);">
+                        <div class="pers-lock-clock" style="display:${window.themeState.lockScreen.clockStyle==='hidden'?'none':'block'};font-size:${window.themeState.lockScreen.clockStyle==='small'?'1.4rem':'2.2rem'}">10:42</div>
+                        <div class="pers-lock-date">Thursday, July 3, 2026</div>
+                        ${window.themeState.lockScreen.notifications?'<div class="mt-2"><span class="badge bg-danger">1 notification</span></div>':''}
+                    </div>
+                </div>`;
+            container.querySelector('#clock-style').addEventListener('change',e=>{window.themeState.lockScreen.clockStyle=e.target.value;window.saveTheme();renderLockscreen();});
+            container.querySelector('#ls-notif-toggle').addEventListener('change',e=>{window.themeState.lockScreen.notifications=e.target.checked;window.saveTheme();renderLockscreen();});
+        };
+
+        // â”€â”€ Fonts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        const renderFonts = () => {
+            container.innerHTML=`
+                <div class="pers-section-header">System font</div>
+                <div class="pers-card">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Font family</div><div class="pers-row-desc">Applied to all windows and surfaces</div></div>
+                        <select class="pers-select" id="font-select">
+                            <option value="Segoe UI Variable" ${window.themeState.fonts.family==='Segoe UI Variable'?'selected':''}>Segoe UI (Default)</option>
+                            <option value="Inter"             ${window.themeState.fonts.family==='Inter'?'selected':''}>Inter</option>
+                            <option value="Roboto"            ${window.themeState.fonts.family==='Roboto'?'selected':''}>Roboto</option>
+                            <option value="JetBrains Mono"    ${window.themeState.fonts.family==='JetBrains Mono'?'selected':''}>JetBrains Mono</option>
+                            <option value="DM Sans"           ${window.themeState.fonts.family==='DM Sans'?'selected':''}>DM Sans</option>
+                            <option value="Syne"              ${window.themeState.fonts.family==='Syne'?'selected':''}>Syne</option>
+                        </select>
+                    </div>
+                    <hr class="pers-divider">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Text size</div><div class="pers-row-desc">Scale text across the interface</div></div>
+                        <div class="d-flex align-items-center gap-3" style="min-width:180px">
+                            <input type="range" class="pers-slider" id="font-scale" min="80" max="130" step="5" value="${window.themeState.fonts.scale}">
+                            <span class="pers-slider-val" id="scale-label">${window.themeState.fonts.scale}%</span>
                         </div>
                     </div>
                 </div>
-            `;
-            container.querySelector('#clock-style').addEventListener('change', e => {
-                window.themeState.lockScreen.clockStyle = e.target.value;
-                window.saveTheme();
-                renderLockscreen();
-            });
-            container.querySelector('#ls-notif-toggle').addEventListener('change', e => {
-                window.themeState.lockScreen.notifications = e.target.checked;
-                window.saveTheme();
-                renderLockscreen();
-            });
+                <div class="pers-section-header mt-3">Preview</div>
+                <div class="pers-card"><div class="pers-font-preview">The quick brown fox jumps over the lazy dog<br><span style="opacity:.5;font-size:.85em">ABCDEFGHIJ  0123456789  !@#$%^&*()</span></div></div>`;
+            container.querySelector('#font-select').addEventListener('change',e=>{window.themeState.fonts.family=e.target.value;window.saveTheme();});
+            const s=container.querySelector('#font-scale');
+            s.addEventListener('input',e=>{container.querySelector('#scale-label').textContent=e.target.value+'%';window.themeState.fonts.scale=e.target.value;window.applyTheme(window.themeState);});
+            s.addEventListener('change',()=>window.saveTheme());
         };
 
-        const views = { background: renderBackground, colors: renderColors, themes: renderThemes, fonts: renderFonts, effects: renderEffects, lockscreen: renderLockscreen };
+        // â”€â”€ Effects â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        const renderEffects = () => {
+            container.innerHTML=`
+                <div class="pers-section-header">Visual effects</div>
+                <div class="pers-card">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Animation effects</div><div class="pers-row-desc">Smooth transitions and UI animations</div></div>
+                        <label class="pers-toggle"><input type="checkbox" id="anim-toggle" ${window.themeState.effects.animations?'checked':''}><span class="pers-toggle-track"><span class="pers-toggle-thumb"></span></span></label>
+                    </div>
+                    <hr class="pers-divider">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Corner radius</div><div class="pers-row-desc">Roundness of window corners</div></div>
+                        <div class="d-flex align-items-center gap-3" style="min-width:180px">
+                            <input type="range" class="pers-slider" id="radius-slider" min="0" max="24" value="${window.themeState.effects.borderRadius}">
+                            <span class="pers-slider-val" id="radius-label">${window.themeState.effects.borderRadius}px</span>
+                        </div>
+                    </div>
+                    <hr class="pers-divider">
+                    <div class="pers-card-row">
+                        <div class="pers-row-info"><div class="pers-row-title">Window shadows</div><div class="pers-row-desc">Depth effect under open windows</div></div>
+                        <select class="pers-select" id="shadow-sel">
+                            <option value="none"   ${window.themeState.effects.shadows==='none'  ?'selected':''}>None</option>
+                            <option value="subtle" ${window.themeState.effects.shadows==='subtle'?'selected':''}>Subtle</option>
+                            <option value="normal" ${window.themeState.effects.shadows==='normal'?'selected':''}>Normal</option>
+                            <option value="strong" ${window.themeState.effects.shadows==='strong'?'selected':''}>Strong</option>
+                        </select>
+                    </div>
+                </div>`;
+            container.querySelector('#anim-toggle').addEventListener('change',e=>{window.themeState.effects.animations=e.target.checked;window.saveTheme();});
+            const r=container.querySelector('#radius-slider');
+            r.addEventListener('input',e=>{container.querySelector('#radius-label').textContent=e.target.value+'px';window.themeState.effects.borderRadius=e.target.value;window.applyTheme(window.themeState);});
+            r.addEventListener('change',()=>window.saveTheme());
+            container.querySelector('#shadow-sel').addEventListener('change',e=>{window.themeState.effects.shadows=e.target.value;window.saveTheme();});
+        };
 
-        navItems.forEach(item => {
-            item.addEventListener('click', (e) => {
-                navItems.forEach(n => n.classList.remove('active'));
+        // â”€â”€ Nav routing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        const views = { background:renderBackground, colors:renderColors, themes:renderThemes, lockscreen:renderLockscreen, fonts:renderFonts, effects:renderEffects };
+        navItems.forEach(item=>{
+            item.addEventListener('click',()=>{
+                navItems.forEach(n=>n.classList.remove('active'));
                 item.classList.add('active');
-                if (views[item.getAttribute('data-target')]) views[item.getAttribute('data-target')]();
-                else container.innerHTML = '<div class="text-white-50">Coming soon</div>';
+                const fn = views[item.getAttribute('data-target')];
+                if (fn) fn(); else container.innerHTML = '<div style="color:rgba(255,255,255,0.4);padding:20px">Coming soon</div>';
             });
         });
 
-        winEl.querySelector('#pers-reset-btn').addEventListener('click', () => {
-            if(confirm("Restore default settings?")) {
-                window.resetTheme();
-                updateLivePreview();
-                navItems[0].click();
+        winEl.querySelector('#pers-reset-btn').addEventListener('click',()=>{
+            if (confirm('Restore all personalization settings to default?')) {
+                window.resetTheme(); updateLivePreview(); navItems[0].click();
             }
         });
 
