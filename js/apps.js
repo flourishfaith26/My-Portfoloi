@@ -529,80 +529,162 @@ window.apps = {
 
             // Focus input on click
             container.addEventListener('click', () => input.focus());
-            setTimeout(() => input.focus(), 100);
         }
     },
-
-    // APP 6: TASK MANAGER
+             // APP 6: TASK MANAGER
     taskmgr: {
         title: "Task Manager",
         icon: window.FluentIcons.taskmgr,
-        width: 750,
-        height: 500,
+        width: 780,
+        height: 520,
         html: `
-            <div class="h-100 d-flex flex-column text-white">
-                <div class="d-flex border-bottom border-secondary bg-faint">
-                    <div class="tm-tab active" data-tab="processes">Processes</div>
-                    <div class="tm-tab" data-tab="performance">Performance</div>
+            <div class="h-100 d-flex text-white tm-container" style="background: #1e1e1e; font-family: 'Segoe UI', system-ui, sans-serif;">
+                <!-- Sidebar -->
+                <div class="tm-sidebar d-flex flex-column align-items-center py-3" style="width: 48px; background: rgba(30, 30, 30, 0.4); border-right: 1px solid rgba(255, 255, 255, 0.08);">
+                    <button class="tm-tab-btn active" data-tab="processes" title="Processes">
+                        <i class="bi bi-grid-3x3-gap-fill fs-5"></i>
+                    </button>
+                    <button class="tm-tab-btn" data-tab="performance" title="Performance">
+                        <i class="bi bi-activity fs-5"></i>
+                    </button>
+                    <div class="flex-grow-1"></div>
+                    <button class="tm-tab-btn" title="Settings" style="opacity: 0.5; cursor: not-allowed;">
+                        <i class="bi bi-gear fs-5"></i>
+                    </button>
                 </div>
-                
-                <div class="flex-grow-1 overflow-auto position-relative" id="tm-content">
-                    <!-- Tab Content -->
-                </div>
-                
-                <div class="p-2 border-top border-secondary d-flex justify-content-between text-white-50 small bg-dim">
-                    <span id="tm-uptime">Uptime: 00:00:00</span>
-                    <span>Processes: <span id="tm-proc-count">0</span></span>
+
+                <!-- Main area -->
+                <div class="flex-grow-1 d-flex flex-column overflow-hidden position-relative">
+                    <!-- Command Bar -->
+                    <div class="p-2 border-bottom d-flex align-items-center gap-2" style="background: rgba(30,30,30,0.2); border-color: rgba(255,255,255,0.08) !important;">
+                        <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 px-3 py-1.5" id="tm-run-task" style="border-radius: 4px; font-size: 0.75rem; border-color: rgba(255,255,255,0.12);">
+                            <i class="bi bi-plus-circle text-success"></i> Run new task
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3 py-1.5" id="tm-end-task" disabled style="border-radius: 4px; font-size: 0.75rem; border-color: rgba(255,0,0,0.2);">
+                            <i class="bi bi-x-circle text-danger"></i> End task
+                        </button>
+                        
+                        <div class="flex-grow-1"></div>
+                        
+                        <!-- Search input -->
+                        <div class="position-relative d-flex align-items-center">
+                            <i class="bi bi-search position-absolute text-white-50" style="left: 10px; font-size: 0.75rem; pointer-events: none;"></i>
+                            <input type="text" id="tm-filter-input" class="form-control form-control-sm text-white" placeholder="Filter processes..." style="padding-left: 28px !important; width: 180px; font-size: 0.75rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- Panel Content -->
+                    <div class="flex-grow-1 overflow-auto position-relative" id="tm-content"></div>
+
+                    <!-- Footer Status Bar -->
+                    <div class="p-2 border-top d-flex justify-content-between text-white-50" style="background: rgba(20,20,20,0.4); border-color: rgba(255,255,255,0.08) !important; font-size: 0.7rem;">
+                        <span id="tm-uptime">Uptime: 00:00:00</span>
+                        <div class="d-flex gap-3">
+                            <span>CPU Usage: <span id="tm-cpu-total" class="text-white">1.8%</span></span>
+                            <span>Processes: <span id="tm-proc-count" class="text-white">0</span></span>
+                        </div>
+                    </div>
                 </div>
             </div>
         `,
         init: function(winEl, data) {
-            const tabs = winEl.querySelectorAll('.tm-tab');
+            const tabs = winEl.querySelectorAll('.tm-tab-btn');
             const content = winEl.querySelector('#tm-content');
-            
-            // Gather all skills as mock processes
-            const allSkills = data.skills.flatMap(cat => cat.items);
-            winEl.querySelector('#tm-proc-count').textContent = allSkills.length + 5; // offset
+            const btnRun = winEl.querySelector('#tm-run-task');
+            const btnEndTask = winEl.querySelector('#tm-end-task');
+            const filterInput = winEl.querySelector('#tm-filter-input');
+            const cpuTotalEl = winEl.querySelector('#tm-cpu-total');
+            const procCountEl = winEl.querySelector('#tm-proc-count');
+
+            let currentTab = 'processes';
+            let selectedRowData = null; // { name, category, isSystem }
+            let filterTerm = '';
+
+            // Base OS processes for high fidelity
+            const systemProcesses = [
+                { name: "System Idle Process", cpu: 85.4, mem: 0.1, category: "System" },
+                { name: "Registry", cpu: 0.1, mem: 42.1, category: "System" },
+                { name: "explorer.exe", cpu: 1.2, mem: 98.4, category: "Desktop" },
+                { name: "taskmgr.exe", cpu: 1.8, mem: 34.6, category: "System" },
+                { name: "chrome.exe", cpu: 2.1, mem: 145.2, category: "Browsers" }
+            ];
+
+            const refreshDataAndUI = () => {
+                if (currentTab === 'processes') {
+                    renderProcesses();
+                } else {
+                    renderPerformance();
+                }
+            };
 
             const renderProcesses = () => {
+                // Gather active developer skills
+                const devSkills = (window.portfolioData?.skills || []).flatMap(cat => 
+                    cat.items.map(item => ({
+                        name: `${item.name} Process`,
+                        rawName: item.name,
+                        cpu: (Math.random() * 4 + 0.2),
+                        mem: (item.level * 0.8 + Math.random() * 10).toFixed(1),
+                        category: cat.category,
+                        isSystem: false
+                    }))
+                );
+
+                const sysProcs = systemProcesses.map(p => ({
+                    name: p.name,
+                    rawName: p.name,
+                    cpu: p.name === "System Idle Process" ? (90 - devSkills.reduce((a, b) => a + b.cpu, 0) + Math.random() * 2) : (Math.random() * p.cpu + 0.1),
+                    mem: p.mem,
+                    category: p.category,
+                    isSystem: true
+                }));
+
+                const allItems = [...sysProcs, ...devSkills];
+
+                // Filter items
+                const filtered = allItems.filter(item => 
+                    item.name.toLowerCase().includes(filterTerm.toLowerCase()) || 
+                    item.category.toLowerCase().includes(filterTerm.toLowerCase())
+                );
+
+                // Calculate summary
+                const activeDevCpu = devSkills.reduce((a, b) => a + b.cpu, 0);
+                cpuTotalEl.textContent = `${(activeDevCpu + 3.2).toFixed(1)}%`;
+                procCountEl.textContent = allItems.length;
+
                 content.innerHTML = `
-                    <table class="table table-dark table-hover table-borderless m-0" style="background: transparent;">
-                        <thead class="table-sticky-header">
+                    <table class="table table-dark table-hover table-borderless m-0" style="background: transparent; font-size: 0.8rem;">
+                        <thead class="table-sticky-header" style="background: #1e1e1e;">
                             <tr>
-                                <th class="text-white-50 fw-normal">Name</th>
-                                <th class="text-white-50 fw-normal text-end">Status</th>
-                                <th class="text-white-50 fw-normal text-end" style="width: 25%">CPU</th>
-                                <th class="text-white-50 fw-normal text-end" style="width: 25%">Memory</th>
+                                <th class="text-white-50 fw-normal py-2 ps-3">Name</th>
+                                <th class="text-white-50 fw-normal text-end py-2">Status</th>
+                                <th class="text-white-50 fw-normal text-end py-2" style="width: 20%">CPU</th>
+                                <th class="text-white-50 fw-normal text-end py-2 pe-3" style="width: 25%">Memory</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${allSkills.map(skill => {
-                                const cpu = (Math.random() * 5 + 0.1).toFixed(1);
-                                const mem = (Math.random() * 50 + 10).toFixed(1);
+                            ${filtered.map(item => {
+                                const isSelected = selectedRowData && selectedRowData.name === item.rawName && selectedRowData.category === item.category;
+                                const cpuPct = item.cpu.toFixed(1);
+                                
+                                // Color intensities
+                                const cpuBg = item.isSystem && item.name.includes("Idle") ? 'transparent' : `rgba(0, 120, 212, ${Math.min(item.cpu / 15, 0.65)})`;
+                                const memBg = `rgba(138, 43, 226, ${Math.min(item.mem / 180, 0.65)})`;
+
                                 return `
-                                    <tr>
-                                        <td>
+                                    <tr class="${isSelected ? 'selected-row' : ''}" data-raw-name="${item.rawName}" data-category="${item.category}" data-system="${item.isSystem}" style="cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.02);">
+                                        <td class="py-2 ps-3">
                                             <div class="d-flex align-items-center gap-2">
-                                                <span class="fs-5">⚙️</span>
-                                                <span>${skill.name} Process</span>
+                                                <span style="opacity: 0.7;">${item.isSystem ? '⚙️' : '🚀'}</span>
+                                                <span class="${item.isSystem ? 'text-white-50' : 'fw-semibold text-white'}">${item.name}</span>
                                             </div>
                                         </td>
-                                        <td class="text-end text-success">Running</td>
-                                        <td class="text-end">
-                                            <div class="d-flex align-items-center justify-content-end gap-2">
-                                                <span>${cpu}%</span>
-                                                <div class="skill-bar d-inline-block" style="width: 40px; background: rgba(255,255,255,0.1);">
-                                                    <div class="skill-fill" style="width: ${cpu * 5}%; background-color: #ffd700;"></div>
-                                                </div>
-                                            </div>
+                                        <td class="text-end text-success py-2">Running</td>
+                                        <td class="text-end py-2 text-white" style="background: ${cpuBg}; font-variant-numeric: tabular-nums;">
+                                            ${cpuPct}%
                                         </td>
-                                        <td class="text-end">
-                                            <div class="d-flex align-items-center justify-content-end gap-2">
-                                                <span>${mem} MB</span>
-                                                <div class="skill-bar d-inline-block" style="width: 40px; background: rgba(255,255,255,0.1);">
-                                                    <div class="skill-fill" style="width: ${mem}%; background-color: #8a2be2;"></div>
-                                                </div>
-                                            </div>
+                                        <td class="text-end py-2 pe-3 text-white" style="background: ${memBg}; font-variant-numeric: tabular-nums;">
+                                            ${item.mem} MB
                                         </td>
                                     </tr>
                                 `;
@@ -610,66 +692,439 @@ window.apps = {
                         </tbody>
                     </table>
                 `;
+
+                // Handle row clicks
+                const rows = content.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    row.addEventListener('click', () => {
+                        rows.forEach(r => r.classList.remove('selected-row'));
+                        row.classList.add('selected-row');
+                        
+                        selectedRowData = {
+                            name: row.getAttribute('data-raw-name'),
+                            category: row.getAttribute('data-category'),
+                            isSystem: row.getAttribute('data-system') === 'true'
+                        };
+
+                        if (selectedRowData.isSystem) {
+                            btnEndTask.setAttribute('disabled', 'true');
+                        } else {
+                            btnEndTask.removeAttribute('disabled');
+                        }
+                    });
+                });
             };
 
+            // Real-time ticking values
+            let contentUpdateInterval = setInterval(() => {
+                if (!winEl.parentElement) {
+                    clearInterval(contentUpdateInterval);
+                    return;
+                }
+                if (currentTab === 'processes') {
+                    renderProcesses();
+                }
+            }, 3000);
+
+            // Performance Graphs Draw loop
+            let perfCanvasInterval = null;
             const renderPerformance = () => {
+                clearInterval(perfCanvasInterval);
+                const allSkills = (window.portfolioData?.skills || []).flatMap(cat => cat.items);
+                const experienceYears = window.portfolioData?.experience?.length || 2;
+                const projectsCount = window.portfolioData?.projects?.length || 3;
+
                 content.innerHTML = `
-                    <div class="row g-0 h-100">
-                        <div class="col-4 border-right border-secondary overflow-auto" style="border-right: 1px solid rgba(255,255,255,0.1);">
-                            <div class="p-3 border-bottom border-secondary hover-bg" style="background: rgba(255,255,255,0.05);">
+                    <div class="row g-0 h-100" style="font-size: 0.8rem;">
+                        <div class="col-4 border-right border-secondary overflow-auto" style="border-right: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.1);">
+                            <div class="p-3 border-bottom border-secondary perf-tab active" data-perf="cpu" style="cursor: pointer; border-color: rgba(255,255,255,0.08) !important;">
                                 <div class="small fw-bold">CPU</div>
-                                <div class="text-white-50 small">${data.experience.length} Years Active</div>
-                                <div class="perf-graph"></div>
+                                <div class="text-white-50" style="font-size: 0.7rem;">${experienceYears} Years Dev Activity</div>
+                                <canvas class="mt-2 w-100" id="mini-cpu-canvas" height="35" style="display: block;"></canvas>
                             </div>
-                            <div class="p-3 border-bottom border-secondary">
+                            <div class="p-3 border-bottom border-secondary perf-tab" data-perf="mem" style="cursor: pointer; border-color: rgba(255,255,255,0.08) !important;">
                                 <div class="small fw-bold">Memory</div>
-                                <div class="text-white-50 small">${data.projects.length} Projects Complete</div>
-                                <div class="perf-graph" style="border-color: #8a2be2; background: linear-gradient(180deg, rgba(138, 43, 226, 0.2) 0%, rgba(138, 43, 226, 0) 100%);"></div>
+                                <div class="text-white-50" style="font-size: 0.7rem;">${projectsCount} Pinned Products</div>
+                                <canvas class="mt-2 w-100" id="mini-mem-canvas" height="35" style="display: block;"></canvas>
                             </div>
-                            <div class="p-3">
-                                <div class="small fw-bold">Disk</div>
-                                <div class="text-white-50 small">${allSkills.length} Technologies Mastered</div>
-                                <div class="perf-graph" style="border-color: #32cd32; background: linear-gradient(180deg, rgba(50, 205, 50, 0.2) 0%, rgba(50, 205, 50, 0) 100%);"></div>
+                            <div class="p-3 perf-tab" data-perf="disk" style="cursor: pointer;">
+                                <div class="small fw-bold">Tech Stack</div>
+                                <div class="text-white-50" style="font-size: 0.7rem;">${allSkills.length} Technologies Active</div>
+                                <canvas class="mt-2 w-100" id="mini-disk-canvas" height="35" style="display: block;"></canvas>
                             </div>
                         </div>
-                        <div class="col-8 p-4">
-                            <h4>CPU</h4>
-                            <div class="perf-graph" style="height: 200px;"></div>
-                            <div class="row mt-4">
+                        <div class="col-8 p-4 d-flex flex-column gap-3">
+                            <h5 id="perf-detail-title" class="fw-bold mb-0">CPU</h5>
+                            <div class="position-relative flex-grow-1 p-2 rounded" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08);">
+                                <canvas id="big-perf-canvas" class="w-100 h-100" style="display: block;"></canvas>
+                            </div>
+                            <div class="row g-2 text-start">
                                 <div class="col-4">
-                                    <div class="text-white-50 small">Utilization</div>
-                                    <div class="fs-4">42%</div>
+                                    <div class="text-white-50" style="font-size: 0.7rem;">Active Processes</div>
+                                    <div class="fs-5 fw-semibold" id="perf-stat-1">${allSkills.length + 5}</div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="text-white-50 small">Speed</div>
-                                    <div class="fs-4">4.20 GHz</div>
+                                    <div class="text-white-50" style="font-size: 0.7rem;">Platform Speed</div>
+                                    <div class="fs-5 fw-semibold">4.80 GHz</div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="text-white-50 small">Logical processors</div>
-                                    <div class="fs-4">16</div>
+                                    <div class="text-white-50" style="font-size: 0.7rem;">Uptime Threads</div>
+                                    <div class="fs-5 fw-semibold">1248</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 `;
+
+                // Draw graphs using Canvas API
+                const miniCpu = content.querySelector('#mini-cpu-canvas');
+                const miniMem = content.querySelector('#mini-mem-canvas');
+                const miniDisk = content.querySelector('#mini-disk-canvas');
+                const bigCanvas = content.querySelector('#big-perf-canvas');
+
+                let cpuHistory = Array(30).fill(15);
+                let memHistory = Array(30).fill(40);
+                let diskHistory = Array(30).fill(65);
+
+                let selectedGraph = 'cpu';
+
+                const drawMini = (canvas, history, color) => {
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    const w = canvas.width;
+                    const h = canvas.height;
+                    ctx.clearRect(0, 0, w, h);
+                    
+                    // Grid
+                    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+                    ctx.lineWidth = 1;
+                    for (let x = 0; x < w; x += 15) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+                    }
+                    for (let y = 0; y < h; y += 10) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                    }
+
+                    // Line graph
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    for (let i = 0; i < history.length; i++) {
+                        const xPos = (i / (history.length - 1)) * w;
+                        const yPos = h - (history[i] / 100) * h;
+                        if (i === 0) ctx.moveTo(xPos, yPos);
+                        else ctx.lineTo(xPos, yPos);
+                    }
+                    ctx.stroke();
+                };
+
+                const drawBig = () => {
+                    if (!bigCanvas) return;
+                    const ctx = bigCanvas.getContext('2d');
+                    
+                    // Adjust canvas logic sizing
+                    const w = bigCanvas.clientWidth;
+                    const h = bigCanvas.clientHeight;
+                    if (bigCanvas.width !== w || bigCanvas.height !== h) {
+                        bigCanvas.width = w;
+                        bigCanvas.height = h;
+                    }
+
+                    ctx.clearRect(0, 0, w, h);
+                    
+                    // Draw grid blocks
+                    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                    ctx.lineWidth = 0.8;
+                    for (let x = 0; x < w; x += 30) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+                    }
+                    for (let y = 0; y < h; y += 25) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                    }
+
+                    const activeHistory = selectedGraph === 'cpu' ? cpuHistory : (selectedGraph === 'mem' ? memHistory : diskHistory);
+                    const activeColor = selectedGraph === 'cpu' ? '#0078D4' : (selectedGraph === 'mem' ? '#8a2be2' : '#32cd32');
+
+                    // Gradient fill
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, activeColor + '30');
+                    grad.addColorStop(1, activeColor + '00');
+                    
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    for (let i = 0; i < activeHistory.length; i++) {
+                        const xPos = (i / (activeHistory.length - 1)) * w;
+                        const yPos = h - (activeHistory[i] / 100) * h;
+                        ctx.lineTo(xPos, yPos);
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Line path
+                    ctx.strokeStyle = activeColor;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < activeHistory.length; i++) {
+                        const xPos = (i / (activeHistory.length - 1)) * w;
+                        const yPos = h - (activeHistory[i] / 100) * h;
+                        if (i === 0) ctx.moveTo(xPos, yPos);
+                        else ctx.lineTo(xPos, yPos);
+                    }
+                    ctx.stroke();
+                };
+
+                const updateGraphs = () => {
+                    cpuHistory.shift(); cpuHistory.push(Math.min(Math.max(cpuHistory[cpuHistory.length - 1] + (Math.random() * 8 - 4), 5), 90));
+                    memHistory.shift(); memHistory.push(Math.min(Math.max(memHistory[memHistory.length - 1] + (Math.random() * 2 - 1), 30), 85));
+                    diskHistory.shift(); diskHistory.push(Math.min(Math.max(diskHistory[diskHistory.length - 1] + (Math.random() * 4 - 2), 40), 95));
+
+                    drawMini(miniCpu, cpuHistory, '#0078D4');
+                    drawMini(miniMem, memHistory, '#8a2be2');
+                    drawMini(miniDisk, diskHistory, '#32cd32');
+                    drawBig();
+                };
+
+                updateGraphs();
+                perfCanvasInterval = setInterval(() => {
+                    if (!winEl.parentElement) {
+                        clearInterval(perfCanvasInterval);
+                        return;
+                    }
+                    updateGraphs();
+                }, 1000);
+
+                // Switch performance view tabs
+                const perfTabs = content.querySelectorAll('.perf-tab');
+                perfTabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        perfTabs.forEach(t => {
+                            t.classList.remove('active');
+                            t.style.background = 'transparent';
+                        });
+                        tab.classList.add('active');
+                        tab.style.background = 'rgba(255,255,255,0.04)';
+                        
+                        selectedGraph = tab.getAttribute('data-perf');
+                        winEl.querySelector('#perf-detail-title').textContent = selectedGraph.toUpperCase();
+                        
+                        if (selectedGraph === 'cpu') {
+                            winEl.querySelector('#perf-stat-1').textContent = allSkills.length + 5;
+                        } else if (selectedGraph === 'mem') {
+                            winEl.querySelector('#perf-stat-1').textContent = projectsCount;
+                        } else {
+                            winEl.querySelector('#perf-stat-1').textContent = allSkills.length;
+                        }
+                        
+                        drawBig();
+                    });
+                });
             };
 
+            // Switch core tabs (Processes / Performance)
             tabs.forEach(tab => {
                 tab.addEventListener('click', () => {
                     tabs.forEach(t => t.classList.remove('active'));
                     tab.classList.add('active');
-                    if (tab.getAttribute('data-tab') === 'processes') renderProcesses();
-                    else renderPerformance();
+                    currentTab = tab.getAttribute('data-tab');
+                    
+                    if (currentTab === 'processes') {
+                        btnRun.style.display = 'block';
+                        btnEndTask.style.display = 'block';
+                        filterInput.style.display = 'block';
+                    } else {
+                        btnRun.style.display = 'none';
+                        btnEndTask.style.display = 'none';
+                        filterInput.style.display = 'none';
+                    }
+                    refreshDataAndUI();
                 });
             });
 
-            renderProcesses();
+            // End Task logic
+            btnEndTask.addEventListener('click', () => {
+                if (!selectedRowData || selectedRowData.isSystem) return;
+                
+                const skillName = selectedRowData.name;
+                const skillCategory = selectedRowData.category;
+                
+                let deleted = false;
+                window.portfolioData.skills.forEach(cat => {
+                    if (cat.category === skillCategory) {
+                        const idx = cat.items.findIndex(item => item.name === skillName);
+                        if (idx > -1) {
+                            cat.items.splice(idx, 1);
+                            deleted = true;
+                        }
+                    }
+                });
+
+                if (deleted) {
+                    window.portfolioStorage.saveProfile(window.portfolioData);
+                    selectedRowData = null;
+                    btnEndTask.setAttribute('disabled', 'true');
+                    refreshDataAndUI();
+                    if (window.showToast) {
+                        window.showToast({
+                            icon: '🗑️',
+                            title: 'Process Terminated',
+                            message: `${skillName} Process ended successfully.`
+                        });
+                    }
+                }
+            });
+
+            // Filter search input binding
+            filterInput.addEventListener('input', (e) => {
+                filterTerm = e.target.value.trim();
+                renderProcesses();
+            });
+
+            // Run New Task Dialog modal
+            const showRunNewTaskDialog = () => {
+                const modal = document.createElement('div');
+                modal.className = 'position-absolute top-50 start-50 translate-middle rounded shadow-lg p-3 text-white win-glass';
+                modal.style.zIndex = '200000';
+                modal.style.width = '360px';
+                modal.style.background = 'rgba(30, 30, 30, 0.98)';
+                modal.style.border = '1px solid rgba(255,255,255,0.15)';
+                modal.style.boxShadow = '0 10px 40px rgba(0,0,0,0.5)';
+                
+                modal.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                            <i class="bi bi-play-circle text-success"></i> Run New Task
+                        </h6>
+                        <button class="btn btn-sm btn-link text-white-50 text-decoration-none p-0 fs-5" id="run-close" style="border:none; background:none;">✕</button>
+                    </div>
+                    <p class="small text-white-50 mb-3" style="font-size: 0.75rem;">Type the name of a skill to run it as a new process in your portfolio.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50 mb-1" style="font-size: 0.7rem;">SKILL PROCESS NAME (.exe)</label>
+                        <input type="text" id="run-skill-name" class="form-control win-input text-white" placeholder="e.g. Node.js" style="font-size: 0.8rem; padding: 6px 10px;">
+                        <div class="text-danger small mt-1 d-none" id="run-name-error" style="font-size: 0.7rem;">Skill name is required</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50 mb-1" style="font-size: 0.7rem;">CATEGORY GROUP</label>
+                        <select id="run-skill-cat" class="form-select win-input text-white" style="font-size: 0.8rem; padding: 6px 10px;">
+                            ${(window.portfolioData?.skills || []).map(cat => `<option value="${cat.category}">${cat.category}</option>`).join('')}
+                            <option value="NEW_CAT">+ Create New Category...</option>
+                        </select>
+                    </div>
+                    
+                    <div id="run-new-cat-container" class="mb-3 d-none">
+                        <label class="form-label small text-white-50 mb-1" style="font-size: 0.7rem;">NEW CATEGORY NAME</label>
+                        <input type="text" id="run-new-cat-name" class="form-control win-input text-white" placeholder="e.g. Backend" style="font-size: 0.8rem; padding: 6px 10px;">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50 mb-1 d-flex justify-content-between" style="font-size: 0.7rem;">
+                            <span>PROFICIENCY LEVEL</span>
+                            <span id="run-level-val" class="text-accent fw-bold">80%</span>
+                        </label>
+                        <input type="range" class="form-range" id="run-skill-level" min="10" max="100" value="80" style="accent-color: var(--win-accent);">
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button class="btn btn-sm btn-outline-light px-3" id="run-cancel" style="border-radius: 4px; font-size: 0.75rem;">Cancel</button>
+                        <button class="btn btn-sm btn-primary px-3" id="run-ok" style="border-radius: 4px; font-size: 0.75rem;">OK</button>
+                    </div>
+                `;
+                
+                winEl.appendChild(modal);
+                
+                const inputName = modal.querySelector('#run-skill-name');
+                const selectCat = modal.querySelector('#run-skill-cat');
+                const newCatContainer = modal.querySelector('#run-new-cat-container');
+                const newCatName = modal.querySelector('#run-new-cat-name');
+                const inputLevel = modal.querySelector('#run-skill-level');
+                const levelVal = modal.querySelector('#run-level-val');
+                const btnOk = modal.querySelector('#run-ok');
+                const btnCancel = modal.querySelector('#run-cancel');
+                const btnClose = modal.querySelector('#run-close');
+                const nameError = modal.querySelector('#run-name-error');
+                
+                inputName.focus();
+                
+                inputLevel.addEventListener('input', (e) => {
+                    levelVal.textContent = `${e.target.value}%`;
+                });
+                
+                selectCat.addEventListener('change', (e) => {
+                    if (e.target.value === 'NEW_CAT') {
+                        newCatContainer.classList.remove('d-none');
+                        newCatName.focus();
+                    } else {
+                        newCatContainer.classList.add('d-none');
+                    }
+                });
+                
+                const closeDialog = () => modal.remove();
+                btnCancel.addEventListener('click', closeDialog);
+                btnClose.addEventListener('click', closeDialog);
+                
+                btnOk.addEventListener('click', () => {
+                    const name = inputName.value.trim();
+                    if (!name) {
+                        nameError.classList.remove('d-none');
+                        return;
+                    }
+                    nameError.classList.add('d-none');
+                    
+                    let targetCategoryName = selectCat.value;
+                    if (targetCategoryName === 'NEW_CAT') {
+                        const newCat = newCatName.value.trim();
+                        if (!newCat) return;
+                        targetCategoryName = newCat;
+                    }
+                    
+                    const level = parseInt(inputLevel.value);
+                    
+                    // Add/update the skill
+                    if (!window.portfolioData.skills) window.portfolioData.skills = [];
+                    let catObj = window.portfolioData.skills.find(c => c.category === targetCategoryName);
+                    if (!catObj) {
+                        catObj = { category: targetCategoryName, items: [] };
+                        window.portfolioData.skills.push(catObj);
+                    }
+                    
+                    const existingItem = catObj.items.find(item => item.name.toLowerCase() === name.toLowerCase());
+                    if (existingItem) {
+                        existingItem.level = level;
+                    } else {
+                        catObj.items.push({ name, level });
+                    }
+                    
+                    window.portfolioStorage.saveProfile(window.portfolioData);
+                    refreshDataAndUI();
+                    closeDialog();
+                    
+                    if (window.showToast) {
+                        window.showToast({
+                            icon: '🚀',
+                            title: 'Process Started',
+                            message: `Successfully run process: ${name}.exe`
+                        });
+                    }
+                });
+                
+                inputName.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') btnOk.click();
+                });
+            };
+
+            btnRun.addEventListener('click', showRunNewTaskDialog);
+
+            // Initial view load
+            refreshDataAndUI();
 
             // Uptime logic
             let startTime = Date.now();
             const uptimeEl = winEl.querySelector('#tm-uptime');
             setInterval(() => {
-                if(!winEl.parentElement) return; // Stop if closed
+                if(!winEl.parentElement) return; 
                 const diff = Math.floor((Date.now() - startTime) / 1000);
                 const h = String(Math.floor(diff / 3600)).padStart(2, '0');
                 const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');

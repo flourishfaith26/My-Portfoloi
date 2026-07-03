@@ -37,29 +37,38 @@ window.projectModal = {
         modal.style.zIndex = '100000';
         
         modal.innerHTML = `
-            <div class="win-glass shadow-lg rounded p-0 text-white d-flex flex-column win-panel-lg">
+            <div class="win-glass shadow-lg rounded p-0 text-white d-flex flex-column win-panel-lg" style="border: 1px solid rgba(255,255,255,0.08); background: rgba(30, 30, 30, 0.95); backdrop-filter: blur(20px);">
                 <!-- Header -->
-                    <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center cursor-move" id="pm-header">
-                    <h6 class="mb-0">${isNew ? '➕ New Project' : '✏️ Edit Project — ' + window.utils.escapeHtml(projData.name)}</h6>
-                    <button class="btn btn-sm btn-link text-white text-decoration-none p-0 fs-5" id="pm-close">✕</button>
+                <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center cursor-move" id="pm-header" style="border-color: rgba(255,255,255,0.08) !important;">
+                    <h6 class="mb-0 d-flex align-items-center gap-2">
+                        <span>${isNew ? '<i class="bi bi-plus-circle text-accent"></i>' : '<i class="bi bi-pencil-square text-accent"></i>'}</span>
+                        <span>${isNew ? 'New Project' : 'Edit Project — ' + window.utils.escapeHtml(projData.name)}</span>
+                    </h6>
+                    <button class="btn btn-sm text-white-50 hover-text-white text-decoration-none p-0 fs-5" id="pm-close" aria-label="Close" style="background: none; border: none;">✕</button>
                 </div>
                 
                 <!-- Body -->
                 <div class="p-4 flex-grow-1 overflow-auto d-flex flex-column gap-3">
                     
-                    <!-- Thumbnail -->
-                    <div>
-                        <label class="form-label text-white-50 small fw-bold mb-2">THUMBNAIL</label>
-                        <div class="d-flex gap-3">
-                            <div id="pm-thumb-preview" class="rounded d-flex justify-content-center align-items-center bg-dark border border-secondary project-thumb-preview">
-                                    ${projData.thumbnailType === 'emoji' ? `<div class="display-3">${window.utils.escapeHtml(projData.thumbnailValue)}</div>` : `<img src="${window.utils.safeUrl(projData.thumbnail)}" class="w-100 h-100 project-thumb-lg">`} 
+                    <!-- Thumbnail Section -->
+                    <div class="p-3 rounded mb-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+                        <label class="form-label text-white-50 small fw-bold mb-2 uppercase-label tracking-wider" style="font-size: 0.7rem;">THUMBNAIL REPRESENTATION</label>
+                        <div class="d-flex gap-3 align-items-center">
+                            <div id="pm-thumb-preview" class="rounded d-flex justify-content-center align-items-center" style="width: 80px; height: 80px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); transition: transform 0.2s;">
+                                ${projData.thumbnailType === 'emoji' ? `<div class="display-4">${window.utils.escapeHtml(projData.thumbnailValue)}</div>` : `<img src="${window.utils.safeUrl(projData.thumbnail)}" class="w-100 h-100 rounded" style="object-fit: cover;">`} 
+                            </div>
+                            <div class="flex-grow-1 d-flex flex-column gap-2">
+                                <div class="d-flex gap-2 w-100">
+                                    <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 px-3 py-2 flex-grow-1 justify-content-center" id="pm-btn-upload" style="border-radius: 6px; font-size: 0.75rem;">
+                                        <i class="bi bi-upload"></i> Upload
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 px-3 py-2 flex-grow-1 justify-content-center" id="pm-btn-url" style="border-radius: 6px; font-size: 0.75rem;">
+                                        <i class="bi bi-link-45deg"></i> Link URL
+                                    </button>
                                 </div>
-                            <div class="d-flex flex-column gap-2 justify-content-center">
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-sm btn-outline-light" id="pm-btn-upload">📤 Upload Image</button>
-                                    <button class="btn btn-sm btn-outline-light" id="pm-btn-url">🔗 Image URL</button>
-                                </div>
-                                <button class="btn btn-sm btn-outline-light w-100" id="pm-btn-emoji">😀 Choose Emoji</button>
+                                <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 px-3 py-2 w-100 justify-content-center" id="pm-btn-emoji" style="border-radius: 6px; font-size: 0.75rem;">
+                                    <i class="bi bi-emoji-smile"></i> Choose Emoji
+                                </button>
                                 <input type="file" id="pm-file-input" class="d-none" accept="image/jpeg, image/png, image/webp, image/gif">
                             </div>
                         </div>
@@ -67,37 +76,37 @@ window.projectModal = {
 
                     <!-- Name -->
                     <div>
-                        <label class="form-label text-white-50 small fw-bold mb-1">PROJECT NAME *</label>
-                        <input type="text" id="pm-name" class="form-control win-input text-white" value="${window.utils.escapeHtml(projData.name)}" placeholder="My Awesome Project">
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">PROJECT NAME *</label>
+                        <input type="text" id="pm-name" class="form-control win-input text-white" value="${window.utils.escapeHtml(projData.name)}" placeholder="My Awesome Project" style="font-size: 0.85rem; padding: 8px 12px;">
                         <div class="text-danger small mt-1 d-none" id="pm-name-error">Project name is required</div>
                     </div>
 
                     <!-- Description -->
                     <div>
-                        <label class="form-label text-white-50 small fw-bold mb-1">DESCRIPTION</label>
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">DESCRIPTION</label>
                         <div class="position-relative">
-                            <textarea id="pm-desc" class="form-control win-input text-white" rows="3" maxlength="300">${window.utils.escapeHtml(projData.description)}</textarea>
-                            <div class="position-absolute bottom-0 end-0 p-2 text-white-50 small" id="pm-desc-count">0 / 300</div>
+                            <textarea id="pm-desc" class="form-control win-input text-white" rows="3" maxlength="300" placeholder="Describe what this project is about..." style="font-size: 0.85rem; padding: 8px 12px; padding-bottom: 24px; resize: none;">${window.utils.escapeHtml(projData.description)}</textarea>
+                            <div class="position-absolute bottom-0 end-0 p-2 text-white-50" style="font-size: 0.65rem;" id="pm-desc-count">0 / 300</div>
                         </div>
                     </div>
 
                     <!-- Tech Stack -->
                     <div>
-                        <label class="form-label text-white-50 small fw-bold mb-1">TECH STACK</label>
-                        <div class="form-control win-input d-flex flex-wrap gap-1 p-1" id="pm-tech-container" style="cursor: text; min-height: 38px;">
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">TECH STACK</label>
+                        <div class="form-control win-input d-flex flex-wrap gap-1 p-2 align-items-center" id="pm-tech-container" style="cursor: text; min-height: 42px;">
                             <!-- Tags go here -->
-                            <input type="text" id="pm-tech-input" class="border-0 text-white bg-transparent outline-none flex-grow-1" placeholder="+ Add tech">
+                            <input type="text" id="pm-tech-input" class="border-0 text-white bg-transparent outline-none flex-grow-1" placeholder="+ Add tech" style="font-size: 0.8rem; min-width: 80px;">
                         </div>
                         <div class="position-relative">
-                            <div id="pm-tech-suggestions" class="position-absolute w-100 win-glass shadow rounded d-none z-max flex-column" style="max-height: 150px; overflow-y: auto;"></div>
+                            <div id="pm-tech-suggestions" class="position-absolute w-100 win-glass shadow rounded d-none z-max flex-column" style="max-height: 150px; overflow-y: auto; background: rgba(30,30,30,0.95); border: 1px solid rgba(255,255,255,0.1);"></div>
                         </div>
                     </div>
 
                     <!-- Category & Status -->
                     <div class="row g-3">
                         <div class="col-6">
-                            <label class="form-label text-white-50 small fw-bold mb-1">CATEGORY</label>
-                            <select id="pm-category" class="form-select win-input text-white">
+                            <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">CATEGORY</label>
+                            <select id="pm-category" class="form-select win-input text-white" style="font-size: 0.85rem; padding: 8px 12px;">
                                 <option value="Web">Web</option>
                                 <option value="Mobile">Mobile</option>
                                 <option value="Open Source">Open Source</option>
@@ -106,8 +115,8 @@ window.projectModal = {
                             </select>
                         </div>
                         <div class="col-6">
-                            <label class="form-label text-white-50 small fw-bold mb-1">STATUS</label>
-                            <select id="pm-status" class="form-select win-input text-white">
+                            <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">STATUS</label>
+                            <select id="pm-status" class="form-select win-input text-white" style="font-size: 0.85rem; padding: 8px 12px;">
                                 <option value="completed">Completed</option>
                                 <option value="in-progress">In Progress</option>
                                 <option value="archived">Archived</option>
@@ -117,46 +126,46 @@ window.projectModal = {
 
                     <!-- Links -->
                     <div>
-                        <label class="form-label text-white-50 small fw-bold mb-1">GITHUB URL</label>
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">GITHUB REPOSITORY URL</label>
                         <div class="d-flex gap-2">
-                            <input type="text" id="pm-github" class="form-control win-input text-white" value="${projData.github}" placeholder="https://github.com/..." style="flex:1;">
-                            <button class="btn btn-sm btn-outline-light" id="pm-import-github">Import</button>
+                            <input type="text" id="pm-github" class="form-control win-input text-white" value="${projData.github}" placeholder="https://github.com/..." style="flex:1; font-size: 0.85rem; padding: 8px 12px;">
+                            <button class="btn btn-sm btn-primary px-3 d-flex align-items-center gap-1" id="pm-import-github" style="border-radius: 6px; font-size: 0.8rem;"><i class="bi bi-cloud-arrow-down-fill"></i> Import</button>
                         </div>
                         <div class="text-danger small mt-1 d-none" id="pm-gh-error">Must be a valid GitHub URL</div>
 
-                        <div id="pm-gh-meta" class="mt-2 d-none">
-                            <div class="small text-white-50">⭐ Stars: <span id="pm-gh-stars">0</span> • Updated: <span id="pm-gh-updated"></span></div>
-                            <div id="pm-gh-readme" class="mt-2 win-glass p-2 rounded readme-preview"></div>
+                        <div id="pm-gh-meta" class="mt-2 d-none p-3 rounded" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);">
+                            <div class="small text-white-50 mb-2"><i class="bi bi-star-fill text-warning me-1"></i> Stars: <span id="pm-gh-stars" class="text-white fw-bold">0</span> • Updated: <span id="pm-gh-updated" class="text-white"></span></div>
+                            <div id="pm-gh-readme" class="win-glass p-2 rounded readme-preview overflow-auto small" style="max-height: 120px; background: rgba(0,0,0,0.2);"></div>
                         </div>
                     </div>
                     <div>
-                        <label class="form-label text-white-50 small fw-bold mb-1">LIVE DEMO URL</label>
-                        <input type="text" id="pm-demo" class="form-control win-input text-white" value="${projData.demo}" placeholder="https://...">
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">LIVE DEMO URL</label>
+                        <input type="text" id="pm-demo" class="form-control win-input text-white" value="${projData.demo}" placeholder="https://..." style="font-size: 0.85rem; padding: 8px 12px;">
                         <div class="text-danger small mt-1 d-none" id="pm-demo-error">Must be a valid URL starting with https://</div>
                     </div>
 
                     <!-- Folder & Featured -->
                     <div class="mt-2">
-                        <label class="form-label text-white-50 small fw-bold mb-1">SAVE TO FOLDER</label>
-                        <select id="pm-folder" class="form-select win-input text-white mb-3">
+                        <label class="form-label text-white-50 small fw-bold mb-1" style="font-size: 0.7rem;">SAVE TO WORKSPACE FOLDER</label>
+                        <select id="pm-folder" class="form-select win-input text-white mb-3" style="font-size: 0.85rem; padding: 8px 12px;">
                             ${folders.map(f => `<option value="${window.utils.escapeHtml(f.id)}">${window.utils.escapeHtml(f.name)}</option>`).join('')}
                         </select>
                         
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="pm-featured" ${projData.featured ? 'checked' : ''}>
-                            <label class="form-check-label text-white" for="pm-featured">⭐ Feature this project (shows on desktop/home)</label>
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input type="checkbox" id="pm-featured" ${projData.featured ? 'checked' : ''} style="width: 16px; height: 16px; accent-color: var(--win-accent); cursor: pointer;">
+                            <label class="form-check-label text-white small cursor-pointer" for="pm-featured" style="user-select: none;">Feature this project (shows on Desktop/Home screen)</label>
                         </div>
                     </div>
                 </div>
 
                 <!-- Footer -->
-                <div class="p-3 border-top border-secondary d-flex justify-content-between align-items-center bg-dim">
+                <div class="p-3 border-top border-secondary d-flex justify-content-between align-items-center bg-dim" style="border-color: rgba(255,255,255,0.08) !important;">
                     <div>
-                        ${!isNew ? `<button class="btn btn-sm text-white px-3 btn-delete" id="pm-delete">🗑️ Delete Project</button>` : '<div></div>'}
+                        ${!isNew ? `<button class="btn btn-sm btn-outline-danger px-3 d-flex align-items-center gap-1" id="pm-delete" style="border-radius: 6px;"><i class="bi bi-trash"></i> Delete Project</button>` : '<div></div>'}
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-light px-4" id="pm-cancel">Cancel</button>
-                        <button class="btn btn-sm text-white px-4 btn-accent" id="pm-save" disabled>${isNew ? '➕ Add Project' : 'Save Changes'}</button>
+                        <button class="btn btn-sm btn-outline-light px-4 py-2" id="pm-cancel" style="border-radius: 6px; font-size: 0.8rem;">Cancel</button>
+                        <button class="btn btn-sm btn-primary px-4 py-2" id="pm-save" disabled style="border-radius: 6px; font-size: 0.8rem;">${isNew ? '<i class="bi bi-plus-circle me-1"></i> Add Project' : '<i class="bi bi-check-circle me-1"></i> Save Changes'}</button>
                     </div>
                 </div>
             </div>
@@ -408,9 +417,24 @@ window.projectModal = {
             }
             const reader = new FileReader();
             reader.onload = (ev) => {
-                state.thumbnailType = 'base64';
-                state.thumbnail = ev.target.result;
-                updateThumbPreview();
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    // Limit thumbnail width to 400px to save storage space
+                    if (w > 400) {
+                        h = Math.round((400 / w) * h);
+                        w = 400;
+                    }
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    
+                    state.thumbnailType = 'base64';
+                    state.thumbnail = canvas.toDataURL('image/jpeg', 0.7);
+                    updateThumbPreview();
+                };
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         });

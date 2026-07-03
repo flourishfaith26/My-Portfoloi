@@ -46,6 +46,10 @@ window.applyTheme = function(state) {
     if (!state) return;
     const root = document.documentElement;
     
+    // Remove early theme style block to allow inline dynamic modifications
+    const earlyStyle = document.getElementById('early-theme-style');
+    if (earlyStyle) earlyStyle.remove();
+    
     // --- Wallpaper ---
     const desktop = document.getElementById('desktop');
     const lockscreen = document.getElementById('lock-screen');
@@ -131,6 +135,10 @@ window.applyTheme = function(state) {
 
     let shadowMap = { 'none': 'none', 'subtle': '0 4px 12px rgba(0,0,0,0.15)', 'normal': '0 8px 32px rgba(0,0,0,0.3)', 'strong': '0 16px 48px rgba(0,0,0,0.5)' };
     root.style.setProperty('--win-shadow', shadowMap[state.effects.shadows] || shadowMap['normal']);
+
+    if (window.initGithubContributions) {
+        window.initGithubContributions();
+    }
 };
 
 window.saveTheme = function() {
@@ -294,16 +302,17 @@ window.apps['personalize'] = {
                                 img.onload = () => {
                                     const canvas = document.createElement('canvas');
                                     let w = img.width, h = img.height;
-                                    if (w > 1920) {
-                                        h = Math.round((1920 / w) * h);
-                                        w = 1920;
+                                    // Limit size to max 1280 width to guarantee it survives localStorage quota limits
+                                    if (w > 1280) {
+                                        h = Math.round((1280 / w) * h);
+                                        w = 1280;
                                     }
                                     canvas.width = w; canvas.height = h;
                                     const ctx = canvas.getContext('2d');
                                     ctx.drawImage(img, 0, 0, w, h);
                                     
                                     window.themeState.wallpaper.type = 'picture';
-                                    window.themeState.wallpaper.value = canvas.toDataURL('image/jpeg', 0.85);
+                                    window.themeState.wallpaper.value = canvas.toDataURL('image/jpeg', 0.6);
                                     window.saveTheme();
                                     updateLivePreview();
                                 };

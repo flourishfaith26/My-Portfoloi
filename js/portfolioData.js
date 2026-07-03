@@ -31,7 +31,7 @@ const portfolioData = {
     ],
     contact: {
         email: "john.doe@example.com",
-        github: "https://github.com/",
+        github: "https://github.com/flourishfaith26",
         linkedin: "https://linkedin.com/",
         twitter: "https://twitter.com/"
     }
@@ -75,7 +75,8 @@ window.portfolioData = portfolioData;
                 title: data.title,
                 bio: data.bio,
                 avatar: data.avatar,
-                contact: data.contact
+                contact: data.contact,
+                skills: data.skills
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
             window.portfolioData = { ...window.portfolioData, ...data };

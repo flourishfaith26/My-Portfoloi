@@ -21,6 +21,8 @@ function initPortfolio() {
     const searchInput = document.getElementById('start-search-input');
     const searchResults = document.getElementById('search-results');
     const startPinned = document.getElementById('start-pinned');
+    const taskbarSearchInput = document.getElementById('taskbar-search-input');
+    const taskbarSearchContainer = document.getElementById('taskbar-search');
 
     // Instantiate WindowManager
     if (!window.wm) {
@@ -196,6 +198,16 @@ function initPortfolio() {
             if (window.keybindings) window.keybindings.unregisterPanel('start-menu');
             document.getElementById('power-menu').classList.add('d-none');
             
+            // Reset searches on close
+            if (searchInput) {
+                searchInput.value = '';
+                const event = new Event('input', { bubbles: true });
+                searchInput.dispatchEvent(event);
+            }
+            if (taskbarSearchInput) {
+                taskbarSearchInput.value = '';
+            }
+            
             // Wait for animation to finish before hiding
             setTimeout(() => {
                 if (!startMenu.classList.contains('show')) {
@@ -231,7 +243,7 @@ function initPortfolio() {
     document.addEventListener('click', (e) => {
         // Close Start Menu
         const startClosed = startMenu.classList.contains('d-none');
-        if (!startClosed && !startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+        if (!startClosed && !startMenu.contains(e.target) && !startBtn.contains(e.target) && (!taskbarSearchContainer || !taskbarSearchContainer.contains(e.target))) {
             toggleStartMenu();
         }
         
@@ -245,6 +257,9 @@ function initPortfolio() {
     // Start Menu Search Logic
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
+            if (taskbarSearchInput) {
+                taskbarSearchInput.value = e.target.value;
+            }
             const query = e.target.value.toLowerCase();
             const startScroll = document.getElementById('start-content-scroll');
             if (query.trim() === '') {
@@ -300,6 +315,56 @@ function initPortfolio() {
                 const firstResult = searchResults.querySelector('.search-result-item');
                 if (firstResult) firstResult.click();
             }
+        });
+    }
+
+    // Taskbar Search Bar Logic
+    if (taskbarSearchInput && searchInput) {
+        taskbarSearchInput.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isClosed = !startMenu.classList.contains('show');
+            if (isClosed) {
+                toggleStartMenu();
+            }
+            setTimeout(() => {
+                searchInput.focus();
+            }, 100);
+        });
+
+        taskbarSearchInput.addEventListener('input', (e) => {
+            e.stopPropagation();
+            const query = e.target.value;
+            const isClosed = !startMenu.classList.contains('show');
+            if (isClosed) {
+                toggleStartMenu();
+            }
+            searchInput.value = query;
+            const event = new Event('input', { bubbles: true });
+            searchInput.dispatchEvent(event);
+            searchInput.focus();
+        });
+    }
+
+    if (taskbarSearchContainer && searchInput) {
+        taskbarSearchContainer.addEventListener('click', (e) => {
+            if (e.target.closest('.mic-icon')) {
+                e.stopPropagation();
+                window.showToast({
+                    icon: '🎙️',
+                    title: 'Voice Search',
+                    message: 'Listening for voice search query... (Simulated)'
+                });
+                return;
+            }
+            
+            e.stopPropagation();
+            const isClosed = !startMenu.classList.contains('show');
+            if (isClosed) {
+                toggleStartMenu();
+            }
+            setTimeout(() => {
+                searchInput.focus();
+            }, 100);
         });
     }
 
@@ -724,9 +789,31 @@ function initPortfolio() {
         desktop.style.backgroundImage = `url('${url}')`;
         lockScreen.style.backgroundImage = `url('${url}')`;
         localStorage.setItem(wallpaperKey, url);
+        
+        // Synchronize with personalization themeState if loaded
+        if (window.themeState && window.themeState.wallpaper) {
+            window.themeState.wallpaper.type = 'picture';
+            window.themeState.wallpaper.value = url;
+            if (window.saveTheme) {
+                window.saveTheme();
+            }
+        }
     }
     
-    const savedBg = localStorage.getItem(wallpaperKey) || wallpapers[0];
+    // Check if personalization themeState contains a saved custom wallpaper first
+    let savedBg = wallpapers[0];
+    const savedThemeRaw = localStorage.getItem('portfolio_theme');
+    if (savedThemeRaw) {
+        try {
+            const parsed = JSON.parse(savedThemeRaw);
+            if (parsed && parsed.wallpaper && parsed.wallpaper.value) {
+                savedBg = parsed.wallpaper.value;
+            }
+        } catch (e) {}
+    } else {
+        const legacyBg = localStorage.getItem(wallpaperKey);
+        if (legacyBg) savedBg = legacyBg;
+    }
     applyWallpaper(savedBg);
 
     const grid = document.getElementById('wallpaper-grid');

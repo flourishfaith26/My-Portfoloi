@@ -42,23 +42,24 @@ window.apps.projects = {
             <div id="fe-main-grid-view" class="fe-tab-panel flex-grow-1 d-flex flex-column" role="tabpanel" aria-labelledby="fe-tab-grid">
                 <!-- Toolbar -->
                 <div class="p-2 border-bottom border-secondary d-flex align-items-center gap-2 bg-win-hover">
-                    <button class="btn btn-sm btn-link text-white text-decoration-none fs-5 p-0 px-2" id="fe-back" disabled>←</button>
-                    <button class="btn btn-sm btn-link text-white text-decoration-none fs-5 p-0 px-2" id="fe-forward" disabled>→</button>
-                    <button class="btn btn-sm btn-link text-white text-decoration-none fs-5 p-0 px-2" id="fe-up" disabled>↑</button>
+                    <button class="fe-nav-btn text-white" id="fe-back" disabled title="Back"><i class="bi bi-arrow-left"></i></button>
+                    <button class="fe-nav-btn text-white" id="fe-forward" disabled title="Forward"><i class="bi bi-arrow-right"></i></button>
+                    <button class="fe-nav-btn text-white" id="fe-up" disabled title="Up"><i class="bi bi-arrow-up"></i></button>
                     
                     <div class="mx-1 fe-sep"></div>
                     
-                    <button class="btn btn-sm text-white fe-action-btn" id="fe-new-folder" title="Create a new folder">📁 New Folder</button>
-                    <button class="btn btn-sm text-white fe-action-btn" id="fe-new-project" title="Create a new project">➕ New Project</button>
-                    <button class="btn btn-sm text-white fe-action-btn disabled-btn" id="fe-edit" title="Edit selected item" disabled>✏️ Edit</button>
-                    <button class="btn btn-sm text-white fe-action-btn disabled-btn" id="fe-delete" title="Delete selected items" disabled>🗑️ Delete</button>
+                    <button class="btn btn-sm text-white fe-action-btn" id="fe-new-folder" title="Create a new folder"><i class="bi bi-folder-plus me-1 text-warning"></i> New Folder</button>
+                    <button class="btn btn-sm text-white fe-action-btn" id="fe-new-project" title="Create a new project"><i class="bi bi-plus-circle me-1 text-accent"></i> New Project</button>
+                    <button class="btn btn-sm text-white fe-action-btn disabled-btn" id="fe-edit" title="Edit selected item" disabled><i class="bi bi-pencil me-1"></i> Edit</button>
+                    <button class="btn btn-sm text-white fe-action-btn disabled-btn" id="fe-delete" title="Delete selected items" disabled><i class="bi bi-trash me-1"></i> Delete</button>
                     
                     <div class="flex-grow-1"></div>
                     
-                    <div class="position-relative">
-                        <input type="text" id="fe-search" class="form-control form-control-sm win-input fe-search" placeholder="🔍 Search...">
+                    <div class="position-relative d-flex align-items-center">
+                        <i class="bi bi-search position-absolute text-white-50" style="left: 10px; font-size: 0.8rem; pointer-events: none;"></i>
+                        <input type="text" id="fe-search" class="form-control form-control-sm win-input fe-search text-white" placeholder="Search..." style="padding-left: 28px !important;">
                     </div>
-                    <button class="btn btn-sm text-white fe-action-btn" id="fe-view-toggle" title="Toggle View">👁️</button>
+                    <button class="btn btn-sm text-white fe-action-btn" id="fe-view-toggle" title="Toggle View"><i class="bi bi-grid-3x3-gap"></i></button>
                 </div>
                 
                 <!-- Sort and Filter -->
@@ -299,13 +300,35 @@ window.apps.projects = {
             });
             
             if (items.length === 0) {
+                let emptyHTML = '';
                 if (searchTerm) {
-                    grid.innerHTML = `<div class="w-100 text-center mt-5 text-white-50"><div class="fs-1 mb-2">🔍</div>No results for "${window.utils.escapeHtml(searchInput.value)}"</div>`;
+                    emptyHTML = `
+                        <div class="fe-empty-state-card mx-auto mt-5">
+                            <i class="bi bi-search display-4 text-white-50 mb-3 d-block"></i>
+                            <h6 class="fw-semibold text-white">No results found</h6>
+                            <p class="small text-white-50 mb-0">No folders or projects match "${window.utils.escapeHtml(searchInput.value)}"</p>
+                        </div>
+                    `;
                 } else if (FE_STATE.currentFolderId === 'root') {
-                    grid.innerHTML = `<div class="w-100 text-center mt-5 text-white-50"><div class="fs-1 mb-2">📁</div>No folders yet</div>`;
+                    emptyHTML = `
+                        <div class="fe-empty-state-card mx-auto mt-5">
+                            <i class="bi bi-folder-plus display-4 text-white-50 mb-3 d-block"></i>
+                            <h6 class="fw-semibold text-white">Create a folder</h6>
+                            <p class="small text-white-50 mb-3">Organize your development projects into folders</p>
+                            <button class="btn btn-sm btn-primary px-3 rounded-pill" onclick="document.getElementById('fe-new-folder').click()">New Folder</button>
+                        </div>
+                    `;
                 } else {
-                    grid.innerHTML = `<div class="w-100 text-center mt-5 text-white-50"><div class="fs-1 mb-2">📂</div>This folder is empty</div>`;
+                    emptyHTML = `
+                        <div class="fe-empty-state-card mx-auto mt-5">
+                            <i class="bi bi-folder display-4 text-white-50 mb-3 d-block"></i>
+                            <h6 class="fw-semibold text-white">This folder is empty</h6>
+                            <p class="small text-white-50 mb-3">Add a project to display your coding work here</p>
+                            <button class="btn btn-sm btn-primary px-3 rounded-pill" onclick="document.getElementById('fe-new-project').click()">Add Project</button>
+                        </div>
+                    `;
                 }
+                grid.innerHTML = `<div class="w-100 d-flex justify-content-center">${emptyHTML}</div>`;
             } else {
                 items.forEach(item => {
                     const card = document.createElement('div');
@@ -330,22 +353,29 @@ window.apps.projects = {
                         const projCount = item.projectIds ? item.projectIds.length : 0;
                         const safeName = window.utils.escapeHtml(item.name);
                         const isDefault = (item.id === 'folder_default');
+                        const folderColor = window.utils.escapeHtml(item.color) || '#ffd166';
                         card.innerHTML = `
-                            <div class="fe-card-icon">${window.utils.escapeHtml(item.icon) || '📁'}</div>
+                            <div class="fe-card-icon" style="color: ${folderColor};">
+                                <i class="bi bi-folder-fill display-5"></i>
+                            </div>
                             <div class="fe-card-name" title="${safeName}">${displayHTML}</div>
                             <div class="fe-card-badge">${projCount} items</div>
-                            <div class="fe-card-color-strip" style="background: ${window.utils.escapeHtml(item.color) || '#0078D4'};"></div>
+                            <div class="fe-card-color-strip" style="background: ${folderColor};"></div>
                             ${!isDefault ? `
                             <div class="fe-card-actions">
-                                <button class="btn btn-sm btn-outline-light fe-card-edit" title="Edit">✏️</button>
-                                <button class="btn btn-sm btn-outline-danger fe-card-delete" title="Delete">🗑️</button>
+                                <button class="btn btn-sm btn-outline-light fe-card-edit" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger fe-card-delete" title="Delete"><i class="bi bi-trash"></i></button>
                             </div>
                             ` : ''}
                         `;
                     } else {
                         let thumbHtml = '';
                         if (item.thumbnailType === 'emoji') {
-                            thumbHtml = `<div class="fe-card-icon">${item.thumbnailValue || '📄'}</div>`;
+                            thumbHtml = `
+                                <div class="fe-card-icon text-primary bg-win-hover">
+                                    <span class="display-6">${window.utils.escapeHtml(item.thumbnailValue || '🌐')}</span>
+                                </div>
+                            `;
                         } else {
                             thumbHtml = `<img src="${item.thumbnail || ''}" class="fe-card-img" alt="thumbnail" onerror="this.src=''; this.style.display='none';">`;
                         }
@@ -356,8 +386,8 @@ window.apps.projects = {
                             <div class="fe-card-name" title="${safeName}">${displayHTML}</div>
                             ${item.status ? `<div class="fe-card-badge">${window.utils.escapeHtml(item.status)}</div>` : ''}
                             <div class="fe-card-actions">
-                                <button class="btn btn-sm btn-outline-light fe-card-edit" title="Edit">✏️</button>
-                                <button class="btn btn-sm btn-outline-danger fe-card-delete" title="Delete">🗑️</button>
+                                <button class="btn btn-sm btn-outline-light fe-card-edit" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger fe-card-delete" title="Delete"><i class="bi bi-trash"></i></button>
                             </div>
                         `;
                     }
@@ -525,12 +555,12 @@ window.apps.projects = {
             btnForward.disabled = FE_STATE.historyIndex === FE_STATE.history.length - 1;
             btnUp.disabled = FE_STATE.currentFolderId === 'root';
 
-            let html = `<span class="cursor-pointer hover-text-white" onclick="window.feNavigateTo('root')">Portfolio</span>`;
+            let html = `<span class="cursor-pointer fe-breadcrumb-item text-white-50" onclick="window.feNavigateTo('root')"><i class="bi bi-folder-fill me-1" style="color: #ffd166;"></i> Portfolio</span>`;
             
             if (FE_STATE.currentFolderId !== 'root') {
                 const folder = window.portfolio_projects_data.folders.find(f => f.id === FE_STATE.currentFolderId);
                 if (folder) {
-                    html += ` <span class="text-white-50">></span> <span class="text-white">${window.utils.escapeHtml(folder.name)}</span>`;
+                    html += ` <i class="bi bi-chevron-right text-white-50 mx-1" style="font-size: 0.7rem;"></i> <span class="cursor-default fe-breadcrumb-item text-white fw-semibold">${window.utils.escapeHtml(folder.name)}</span>`;
                 }
             }
             breadcrumb.innerHTML = html;
