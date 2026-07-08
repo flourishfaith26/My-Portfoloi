@@ -3844,6 +3844,177 @@ body.is-resizing * { user-select: none !important; }
     color: #000000 !important;
 }
 
+/* ===================================================================
+   Fluent Project Editor Modal (projectModal.js)
+   =================================================================== */
+.pm-modal-container {
+    width: 580px;
+    max-width: 95vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(30, 30, 30, 0.95);
+    backdrop-filter: blur(25px) saturate(125%);
+    -webkit-backdrop-filter: blur(25px) saturate(125%);
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+.theme-light .pm-modal-container {
+    background: rgba(243, 243, 243, 0.95) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    color: #000000 !important;
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.15) !important;
+}
+
+.pm-section-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 6px;
+}
+
+.theme-light .pm-section-card {
+    background: rgba(0, 0, 0, 0.02) !important;
+    border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.pm-preview-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    transition: transform 0.2s;
+}
+
+.theme-light .pm-preview-box {
+    background: rgba(0, 0, 0, 0.04) !important;
+    border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Custom inputs */
+.pm-input {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+    transition: all 0.2s ease;
+}
+
+.pm-input:focus {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border-color: var(--win-accent) !important;
+    border-bottom-color: var(--win-accent) !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+}
+
+.theme-light .pm-input {
+    background: rgba(0, 0, 0, 0.02) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    border-bottom-color: rgba(0, 0, 0, 0.2) !important;
+    color: #000000 !important;
+}
+
+.theme-light .pm-input:focus {
+    background: #ffffff !important;
+    border-color: var(--win-accent) !important;
+    border-bottom-color: var(--win-accent) !important;
+    color: #000000 !important;
+}
+
+/* Fluent-style Toggle Switch */
+.win-switch-label {
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.85rem;
+}
+
+.win-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    vertical-align: middle;
+}
+
+.win-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.win-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: .2s;
+    border-radius: 20px;
+}
+
+.theme-light .win-switch-slider {
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+.win-switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 12px;
+    width: 12px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: .2s;
+    border-radius: 50%;
+}
+
+.theme-light .win-switch-slider:before {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+input:checked + .win-switch-slider {
+    background-color: var(--win-accent);
+    border-color: var(--win-accent);
+}
+
+input:checked + .win-switch-slider:before {
+    transform: translateX(20px);
+    background-color: #ffffff;
+}
+
+/* Tags in modal */
+.pm-tag {
+    font-size: 0.75rem !important;
+    padding: 6px 12px !important;
+    border-radius: 4px !important;
+}
+
+.pm-tag-del {
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: color 0.1s;
+}
+
+.pm-tag-del:hover {
+    color: #ff4d4d !important;
+}
+
+.pm-suggestions-box {
+    background: rgba(30, 30, 30, 0.98) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important;
+}
+
+.theme-light .pm-suggestions-box {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+}
+
 
 
 
