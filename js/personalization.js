@@ -1,4 +1,4 @@
-﻿// js/personalization.js
+// js/personalization.js
 
 const defaultThemeState = {
     wallpaper: {
@@ -42,6 +42,114 @@ const defaultThemeState = {
 
 window.themeState = JSON.parse(JSON.stringify(defaultThemeState));
 
+function getHexLuminance(hex) {
+    let c = hex.substring(1);
+    if (c.length === 3) {
+        c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    }
+    const rgb = parseInt(c, 16);
+    const r = (rgb >> 16) & 0xff;
+    const g = (rgb >> 8) & 0xff;
+    const b = (rgb >> 0) & 0xff;
+    return (0.299 * r + 0.587 * g + 0.114 * b);
+}
+
+function isColorLight(colorStr) {
+    if (colorStr.startsWith('#')) {
+        return getHexLuminance(colorStr) > 145;
+    }
+    if (colorStr.startsWith('rgb')) {
+        const parts = colorStr.match(/\d+/g);
+        if (parts && parts.length >= 3) {
+            const r = parseInt(parts[0]);
+            const g = parseInt(parts[1]);
+            const b = parseInt(parts[2]);
+            return (0.299 * r + 0.587 * g + 0.114 * b) > 145;
+        }
+    }
+    return false;
+}
+
+window.checkWallpaperBrightness = function(wallpaperVal, callback) {
+    if (!wallpaperVal) {
+        callback(false);
+        return;
+    }
+    
+    const cleanUrl = wallpaperVal.replace(/^url\(['"]?/, '').replace(/['"]?\)$/, '').trim();
+    
+    // Check if solid color
+    if (cleanUrl.startsWith('#') || cleanUrl.startsWith('rgb')) {
+        callback(isColorLight(cleanUrl));
+        return;
+    }
+    
+    // Check if gradient
+    if (cleanUrl.includes('gradient')) {
+        const hexes = cleanUrl.match(/#[0-9a-fA-F]{3,8}/g) || [];
+        if (hexes.length > 0) {
+            let totalLuminance = 0;
+            hexes.forEach(hex => {
+                totalLuminance += getHexLuminance(hex);
+            });
+            const avgLuminance = totalLuminance / hexes.length;
+            callback(avgLuminance > 145);
+        } else {
+            callback(false);
+        }
+        return;
+    }
+    
+    // Known bright keywords check (including default Unsplash IDs for Abstract Blue, Ocean Sunset, Mountain Peak, Workspace, and Pastel)
+    const brightKeywords = ['1518655048521', '1618005182384', '1614850523459', '1507525428034', '1506744626753', 'light', 'white', 'bright'];
+    if (brightKeywords.some(keyword => cleanUrl.includes(keyword))) {
+        callback(true);
+        return;
+    }
+
+    // Try canvas analysis
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    if (cleanUrl.startsWith('http')) {
+        img.src = cleanUrl + (cleanUrl.includes('?') ? '&' : '?') + 'cors=1';
+    } else {
+        img.src = cleanUrl;
+    }
+    
+    img.onload = function() {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 10;
+            canvas.height = 10;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 10, 10);
+            const imgData = ctx.getImageData(0, 0, 10, 10);
+            const data = imgData.data;
+            
+            let totalLuminance = 0;
+            let count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i+1];
+                const b = data[i+2];
+                const a = data[i+3];
+                if (a > 50) {
+                    totalLuminance += (0.299 * r + 0.587 * g + 0.114 * b);
+                    count++;
+                }
+            }
+            const avgLuminance = count > 0 ? (totalLuminance / count) : 0;
+            callback(avgLuminance > 145);
+        } catch (e) {
+            console.warn("Canvas brightness check tainted/failed, falling back");
+            callback(false);
+        }
+    };
+    img.onerror = function() {
+        callback(false);
+    };
+};
+
 window.applyTheme = function(state) {
     if (!state) return;
     const root = document.documentElement;
@@ -69,6 +177,18 @@ window.applyTheme = function(state) {
     setBg(desktop);
     setBg(lockscreen);
     
+    if (state.wallpaper && window.checkWallpaperBrightness) {
+        window.checkWallpaperBrightness(state.wallpaper.value, (isLight) => {
+            if (desktop) {
+                if (isLight) {
+                    desktop.classList.add('wallpaper-light');
+                } else {
+                    desktop.classList.remove('wallpaper-light');
+                }
+            }
+        });
+    }
+    
     // --- Colors ---
     root.style.setProperty('--win-accent', state.colors.accent);
     
@@ -91,6 +211,8 @@ window.applyTheme = function(state) {
         root.style.setProperty('--win-bg-active', 'rgba(0,0,0,0.1)');
         root.style.setProperty('--win-input-bg', 'rgba(255,255,255,0.6)');
         document.documentElement.classList.add('theme-light');
+        document.body.classList.add('theme-light');
+        document.body.classList.remove('theme-dark');
     } else {
         root.style.setProperty('--win-text', '#ffffff');
         root.style.setProperty('--win-text-secondary', 'rgba(255,255,255,0.7)');
@@ -100,6 +222,8 @@ window.applyTheme = function(state) {
         root.style.setProperty('--win-bg-active', 'rgba(255,255,255,0.12)');
         root.style.setProperty('--win-input-bg', 'rgba(0,0,0,0.4)');
         document.documentElement.classList.remove('theme-light');
+        document.body.classList.add('theme-dark');
+        document.body.classList.remove('theme-light');
     }
 
     if (state.colors.highContrast) {
@@ -176,8 +300,8 @@ window.loadTheme();
 // --- Personalize App UI Registration ---
 window.apps = window.apps || {};
 window.apps['personalize'] = {
-    title: "Settings â€” Personalization",
-    icon: 'ðŸŽ¨',
+    title: "Settings — Personalization",
+    icon: '🎨',
     width: 920,
     height: 640,
     html: `
@@ -375,7 +499,7 @@ window.apps['personalize'] = {
                         {l:'Minimal Dark',  v:'https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=1200'},
                         {l:'Ocean Sunset',  v:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200'},
                     ];
-                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-folder2-open"></i> Browse photosâ€¦<input type="file" accept="image/*" class="d-none" id="bg-file-input"></label>`
+                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-folder2-open"></i> Browse photos...<input type="file" accept="image/*" class="d-none" id="bg-file-input"></label>`
                         + pics.map(p=>`<div class="pers-wp-item ${st.wallpaper.value===p.v?'active':''}" data-val="${encodeURIComponent(p.v)}" title="${p.l}"><div class="pers-wp-thumb" style="background:url('${p.v}') center/cover"></div><div class="pers-wp-label">${p.l}</div></div>`).join('');
                     area.querySelector('#bg-file-input').addEventListener('change', e => {
                         const file = e.target.files[0]; if (!file) return;
@@ -400,7 +524,7 @@ window.apps['personalize'] = {
                         rdr.readAsDataURL(file);
                     });
                 } else if (currentType === 'slideshow') {
-                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-images"></i> Add slideshow imagesâ€¦<input type="file" accept="image/*" multiple class="d-none" id="bg-slide-input"></label><div style="font-size:.8rem;color:rgba(255,255,255,0.4);margin-top:6px">${st.wallpaper.slideshow.images.length} image(s) loaded</div>`;
+                    area.innerHTML = `<label class="pers-browse-label"><i class="bi bi-images"></i> Add slideshow images...<input type="file" accept="image/*" multiple class="d-none" id="bg-slide-input"></label><div style="font-size:.8rem;color:rgba(255,255,255,0.4);margin-top:6px">${st.wallpaper.slideshow.images.length} image(s) loaded</div>`;
                     area.querySelector('#bg-slide-input').addEventListener('change', e => {
                         const files = Array.from(e.target.files); if (!files.length) return;
                         Promise.all(files.map(f=>new Promise(res=>{

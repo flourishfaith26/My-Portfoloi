@@ -815,7 +815,8 @@
                                 title: label,
                                 date: new Date().toLocaleDateString(),
                                 content: icon.content || 'This is a new text document. Type here...',
-                                isCustom: true
+                                isCustom: true,
+                                isDesktopFile: true
                             });
                         }
                     }
@@ -1076,7 +1077,8 @@
                         title: label,
                         date: new Date().toLocaleDateString(),
                         content: 'This is a new text document. Type here...',
-                        isCustom: true
+                        isCustom: true,
+                        isDesktopFile: true
                     });
                 }
             }

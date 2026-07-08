@@ -104,13 +104,64 @@ function initPortfolio() {
             document.body.appendChild(container);
         }
 
+        // Determine matching Windows 11 app attribution based on toast contents
+        let appName = "System Notification";
+        let appIcon = "⚙️";
+        const titleLower = title.toLowerCase();
+        const msgLower = message.toLowerCase();
+
+        if (titleLower.includes("window") || msgLower.includes("window") || titleLower.includes("snap")) {
+            appName = "Desktop Manager";
+            appIcon = "🪟";
+        } else if (titleLower.includes("screenshot") || msgLower.includes("screenshot")) {
+            appName = "Snipping Tool";
+            appIcon = "📸";
+        } else if (titleLower.includes("download") || msgLower.includes("download") || titleLower.includes("edge")) {
+            appName = "Microsoft Edge";
+            appIcon = "🌐";
+        } else if (titleLower.includes("focus")) {
+            appName = "Settings";
+            appIcon = "⚙️";
+        } else if (titleLower.includes("network") || titleLower.includes("wifi") || msgLower.includes("network") || msgLower.includes("wifi")) {
+            appName = "Network Settings";
+            appIcon = "📶";
+        } else if (titleLower.includes("power") || titleLower.includes("battery") || msgLower.includes("power") || msgLower.includes("battery")) {
+            appName = "Power Settings";
+            appIcon = "🔋";
+        } else if (titleLower.includes("folder") || titleLower.includes("item") || titleLower.includes("custom file") || titleLower.includes("copied") || titleLower.includes("cut") || titleLower.includes("pasted") || titleLower.includes("moved")) {
+            appName = "File Explorer";
+            appIcon = "📁";
+        } else if (titleLower.includes("saved") || titleLower.includes("note") || msgLower.includes("saved") || msgLower.includes("note")) {
+            appName = "Notepad";
+            appIcon = "🗒️";
+        } else if (titleLower.includes("accessibility")) {
+            appName = "Ease of Access";
+            appIcon = "♿";
+        } else if (titleLower.includes("welcome")) {
+            appName = "Tips";
+            appIcon = "👋";
+        }
+
         const toast = document.createElement('div');
         toast.className = 'win-toast win-glass';
         toast.innerHTML = `
-            <div class="fs-2 lh-1">${icon}</div>
-            <div>
-                <div class="fw-bold small mb-1">${title}</div>
-                <div class="text-white-50" style="font-size: 0.8rem;">${message}</div>
+            <div class="win-toast-header">
+                <div class="win-toast-app-info">
+                    <span class="win-toast-app-icon">${appIcon}</span>
+                    <span class="win-toast-app-name">${appName}</span>
+                    <span class="win-toast-dot">&bull;</span>
+                    <span class="win-toast-time">just now</span>
+                </div>
+                <button class="win-toast-close-btn" aria-label="Close">
+                    <i class="bi bi-x-lg" style="font-size: 10px; font-weight: bold; display: block;"></i>
+                </button>
+            </div>
+            <div class="win-toast-body">
+                <div class="win-toast-content-icon">${icon}</div>
+                <div class="win-toast-content-text">
+                    <div class="win-toast-title">${title}</div>
+                    <div class="win-toast-message">${message}</div>
+                </div>
             </div>
         `;
         container.insertBefore(toast, container.firstChild); // stack top
@@ -119,13 +170,48 @@ function initPortfolio() {
             requestAnimationFrame(() => toast.classList.add('show'));
         });
 
+        let dismissTimeout = null;
         const dismiss = () => {
             toast.classList.add('hiding');
             toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 300);
+            setTimeout(() => toast.remove(), 400);
         };
-        toast.addEventListener('click', dismiss);
-        if (duration > 0) setTimeout(dismiss, duration);
+
+        const startTimer = () => {
+            if (duration > 0) {
+                dismissTimeout = setTimeout(dismiss, duration);
+            }
+        };
+
+        const stopTimer = () => {
+            if (dismissTimeout) {
+                clearTimeout(dismissTimeout);
+                dismissTimeout = null;
+            }
+        };
+
+        // Close button click handling specifically
+        const closeBtn = toast.querySelector('.win-toast-close-btn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dismiss();
+            });
+        }
+
+        // Tap/click dismiss fallback (exclude close btn clicks)
+        toast.addEventListener('click', (e) => {
+            if (!closeBtn || !closeBtn.contains(e.target)) {
+                dismiss();
+            }
+        });
+
+        // Pause auto-dismiss on hover
+        toast.addEventListener('mouseenter', stopTimer);
+        toast.addEventListener('mouseleave', startTimer);
+
+        // Start initial auto-dismiss timer
+        startTimer();
     };
 
     // --- Clock Logic ---
@@ -701,10 +787,251 @@ function initPortfolio() {
     bindNotificationCloses();
     updateNotificationState();
 
+    // --- Centralized CV Export Logic ---
+    window.downloadCV_PDF = function() {
+        const data = window.portfolioData;
+        if (!data) return;
+
+        window.showToast({ icon: '📥', title: 'Downloading CV (PDF)', message: 'Generating document...' });
+
+        const doGenerate = () => {
+            try {
+                const tempDiv = document.createElement('div');
+                tempDiv.style.padding = '40px';
+                tempDiv.style.color = '#333333';
+                tempDiv.style.fontFamily = "'Segoe UI', Roboto, sans-serif";
+                tempDiv.style.backgroundColor = '#ffffff';
+                tempDiv.style.fontSize = '12px';
+                tempDiv.style.lineHeight = '1.5';
+                
+                tempDiv.innerHTML = `
+                    <div style="text-align: center; border-bottom: 2px solid #0078D4; padding-bottom: 12px; margin-bottom: 20px;">
+                        <h1 style="margin: 0; font-size: 26px; color: #111111; font-weight: 700; letter-spacing: 0.5px;">${data.name || 'Odeiran Blosson T.'}</h1>
+                        <div style="font-size: 14px; color: #0078D4; font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px;">${data.title || 'Frontend Developer'}</div>
+                        <div style="font-size: 11px; color: #666666; margin-top: 8px;">
+                            ${data.contact.email ? `✉ ${data.contact.email}` : ''} 
+                            ${data.contact.linkedin ? ` | 🔗 ${data.contact.linkedin.replace('https://', '')}` : ''}
+                            ${data.contact.github ? ` | 💻 ${data.contact.github.replace('https://', '')}` : ''}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 18px;">
+                        <h2 style="font-size: 13px; color: #0078D4; margin: 0 0 6px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px;">Professional Summary</h2>
+                        <p style="margin: 0; text-align: justify; font-size: 11.5px; color: #444444;">${data.bio || ''}</p>
+                    </div>
+
+                    <div style="margin-bottom: 18px;">
+                        <h2 style="font-size: 13px; color: #0078D4; margin: 0 0 8px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px;">Key Skills</h2>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            ${(data.skills || []).map(cat => `
+                                <div style="font-size: 11.5px;">
+                                    <strong style="color: #111111;">${cat.category}:</strong> 
+                                    <span style="color: #444444;">${cat.items.map(s => `${s.name} (${s.level}%)`).join(', ')}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 18px;">
+                        <h2 style="font-size: 13px; color: #0078D4; margin: 0 0 8px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px;">Work Experience</h2>
+                        ${(data.experience || []).map(exp => `
+                            <div style="margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #111111;">${exp.role}</span>
+                                    <span style="font-size: 11px; color: #666666; font-weight: 600;">${exp.period}</span>
+                                </div>
+                                <div style="font-size: 11px; color: #0078D4; font-weight: 600; margin-bottom: 3px;">${exp.company}</div>
+                                <p style="margin: 0 0 4px 0; font-size: 11px; color: #444444; text-align: justify;">${exp.description}</p>
+                                ${exp.techUsed && exp.techUsed.length ? `<div style="font-size: 10px; color: #666666; font-style: italic;"><strong>Technologies used:</strong> ${exp.techUsed.join(', ')}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div style="margin-bottom: 18px;">
+                        <h2 style="font-size: 13px; color: #0078D4; margin: 0 0 8px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px;">Education</h2>
+                        ${(data.education || []).map(ed => `
+                            <div style="margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline;">
+                                <div>
+                                    <span style="font-size: 12px; font-weight: 700; color: #111111;">${ed.degree}</span>
+                                    <div style="font-size: 11px; color: #0078D4; font-weight: 600;">${ed.school}</div>
+                                </div>
+                                <span style="font-size: 11px; color: #666666; font-weight: 600;">${ed.year}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${data.projects && data.projects.length ? `
+                    <div style="margin-bottom: 10px;">
+                        <h2 style="font-size: 13px; color: #0078D4; margin: 0 0 8px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px;">Key Projects</h2>
+                        ${data.projects.map(proj => `
+                            <div style="margin-bottom: 8px;">
+                                <div style="font-size: 12px; font-weight: 700; color: #111111;">${proj.name}</div>
+                                <p style="margin: 0 0 2px 0; font-size: 11px; color: #444444;">${proj.description}</p>
+                                ${proj.tech && proj.tech.length ? `<div style="font-size: 10px; color: #666666; font-style: italic;"><strong>Technologies:</strong> ${proj.tech.join(', ')}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    ` : ''}
+                `;
+
+                const opt = {
+                    margin:       15,
+                    filename:     `${(data.name || 'CV').replace(/\s+/g, '_')}_CV.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(tempDiv).save().then(() => {
+                    window.showToast({ icon: '✅', title: 'CV Downloaded', message: 'PDF document saved successfully.' });
+                }).catch(err => {
+                    console.error("PDF generation failed:", err);
+                    window.showToast({ icon: '❌', title: 'Error', message: 'Could not generate PDF.' });
+                });
+
+            } catch (e) {
+                console.error("PDF generation failed:", e);
+            }
+        };
+
+        if (window.html2pdf) {
+            doGenerate();
+        } else {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            s.onload = doGenerate;
+            s.onerror = () => {
+                window.showToast({ icon: '❌', title: 'Download failed', message: 'Could not load PDF library.' });
+            };
+            document.head.appendChild(s);
+        }
+    };
+
+    window.downloadCV_DOCX = function() {
+        const data = window.portfolioData;
+        if (!data) return;
+
+        window.showToast({ icon: '📥', title: 'Downloading CV (.docx)', message: 'Generating document...' });
+
+        const doGenerate = () => {
+            try {
+                const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = window.docx;
+                const sectionTitle = (text) => new Paragraph({
+                    children: [new TextRun({ text, bold: true, size: 26, color: '0078D4' })],
+                    spacing: { before: 300, after: 100 },
+                    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '0078D4' } }
+                });
+                const body = [];
+                body.push(new Paragraph({ children: [new TextRun({ text: data.name || '', bold: true, size: 52 })], alignment: AlignmentType.CENTER }));
+                body.push(new Paragraph({ children: [new TextRun({ text: data.title || '', size: 28, color: '555555' })], alignment: AlignmentType.CENTER, spacing: { after: 80 } }));
+                if (data.contact) {
+                    const contacts = [data.contact.email, data.contact.github, data.contact.linkedin].filter(Boolean);
+                    body.push(new Paragraph({ children: [new TextRun({ text: contacts.join(' | '), size: 20, color: '777777' })], alignment: AlignmentType.CENTER, spacing: { after: 200 } }));
+                }
+                body.push(sectionTitle('ABOUT'));
+                body.push(new Paragraph({ children: [new TextRun({ text: data.bio || '', size: 22 })], spacing: { after: 200 } }));
+                body.push(sectionTitle('SKILLS'));
+                (data.skills || []).forEach(cat => {
+                    body.push(new Paragraph({ children: [new TextRun({ text: cat.category, bold: true, size: 22 })], spacing: { before: 100 } }));
+                    body.push(new Paragraph({ children: [new TextRun({ text: cat.items.map(s => `${s.name} (${s.level}%)`).join('  ·  '), size: 20, color: '444444' })], spacing: { after: 80 } }));
+                });
+                body.push(sectionTitle('EXPERIENCE'));
+                (data.experience || []).forEach(exp => {
+                    body.push(new Paragraph({ children: [new TextRun({ text: exp.role, bold: true, size: 24 })], spacing: { before: 120 } }));
+                    body.push(new Paragraph({ children: [new TextRun({ text: `${exp.company}  |  ${exp.period}`, size: 20, color: '0078D4' })] }));
+                    body.push(new Paragraph({ children: [new TextRun({ text: exp.description, size: 20, color: '555555' })], spacing: { after: 100 } }));
+                    if (exp.techUsed && exp.techUsed.length) body.push(new Paragraph({ children: [new TextRun({ text: 'Tech: ' + exp.techUsed.join(', '), size: 18, italics: true, color: '777777' })], spacing: { after: 80 } }));
+                });
+                body.push(sectionTitle('EDUCATION'));
+                (data.education || []).forEach(ed => {
+                    body.push(new Paragraph({ children: [new TextRun({ text: ed.degree, bold: true, size: 24 })], spacing: { before: 120 } }));
+                    body.push(new Paragraph({ children: [new TextRun({ text: `${ed.school}  |  ${ed.year}`, size: 20, color: '0078D4' })] }));
+                    if (ed.honors) body.push(new Paragraph({ children: [new TextRun({ text: '🏆 ' + ed.honors, size: 20, color: '555555' })], spacing: { after: 80 } }));
+                });
+                if (data.projects && data.projects.length) {
+                    body.push(sectionTitle('PROJECTS'));
+                    data.projects.forEach(proj => {
+                        body.push(new Paragraph({ children: [new TextRun({ text: proj.name, bold: true, size: 24 })], spacing: { before: 120 } }));
+                        body.push(new Paragraph({ children: [new TextRun({ text: proj.description, size: 20, color: '555555' })] }));
+                        if (proj.tech && proj.tech.length) body.push(new Paragraph({ children: [new TextRun({ text: 'Technologies: ' + proj.tech.join(', '), size: 18, italics: true, color: '777777' })], spacing: { after: 80 } }));
+                    });
+                }
+                const doc = new Document({ sections: [{ properties: {}, children: body }] });
+                Packer.toBlob(doc).then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = `${(data.name || 'CV').replace(/\s+/g, '_')}_CV.docx`; a.click();
+                    URL.revokeObjectURL(url);
+                    window.showToast({ icon: '✅', title: 'CV Downloaded', message: 'Word document saved successfully.' });
+                }).catch(err => {
+                    console.error('Packer error:', err);
+                    window.showToast({ icon: '❌', title: 'Error', message: 'Could not generate document.' });
+                });
+            } catch(e) {
+                console.error('docx error:', e);
+                window.showToast({ icon: '❌', title: 'Error', message: 'Could not generate document.' });
+            }
+        };
+
+        if (window.docx && window.docx.Packer) {
+            doGenerate();
+        } else {
+            const s = document.createElement('script');
+            s.src = 'https://unpkg.com/docx@8.5.0/build/index.umd.js';
+            s.onload = doGenerate;
+            s.onerror = () => {
+                window.showToast({ icon: '❌', title: 'Download failed', message: 'Could not load DOCX library.' });
+            };
+            document.head.appendChild(s);
+        }
+    };
+
     // --- Quick Settings Actions ---
-    document.getElementById('qs-cv').addEventListener('click', () => {
-        window.showToast({ icon: '📥', title: 'Downloading CV...', message: 'Your download has started.' });
+    document.getElementById('qs-cv').addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.showToast({
+            icon: '📥',
+            title: 'Download CV',
+            message: `Select a format to download the curriculum vitae:<br>
+                <div class="mt-2 d-flex gap-2" style="pointer-events: auto;">
+                    <button id="toast-dl-pdf" class="btn btn-sm btn-primary" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 4px; border: none; background: var(--win-accent); color: white;">Download PDF</button>
+                    <button id="toast-dl-docx" class="btn btn-sm btn-secondary" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--win-border); background: var(--win-bg-hover); color: var(--win-text);">Download DOCX</button>
+                </div>
+            `,
+            duration: 8000
+        });
+
+        setTimeout(() => {
+            const pdfBtn = document.getElementById('toast-dl-pdf');
+            const docxBtn = document.getElementById('toast-dl-docx');
+            
+            if (pdfBtn) {
+                pdfBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    window.downloadCV_PDF();
+                    const toastEl = pdfBtn.closest('.win-toast');
+                    if (toastEl) {
+                        toastEl.classList.add('hiding');
+                        toastEl.classList.remove('show');
+                        setTimeout(() => toastEl.remove(), 400);
+                    }
+                });
+            }
+            if (docxBtn) {
+                docxBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    window.downloadCV_DOCX();
+                    const toastEl = docxBtn.closest('.win-toast');
+                    if (toastEl) {
+                        toastEl.classList.add('hiding');
+                        toastEl.classList.remove('show');
+                        setTimeout(() => toastEl.remove(), 400);
+                    }
+                });
+            }
+        }, 50);
     });
+
     document.getElementById('qs-github').addEventListener('click', () => {
         try { const u = new URL(window.portfolioData.contact.github); window.open(u.href, '_blank', 'noopener'); } catch (e) { console.warn('Invalid github url'); }
     });
@@ -720,10 +1047,21 @@ function initPortfolio() {
         updateQuickSettingsVisuals();
     });
 
+    document.getElementById('qs-personalize').addEventListener('click', () => {
+        const app = window.apps['personalize'];
+        if (app && window.wm) {
+            window.wm.openWindow({ id: 'personalize', title: app.title, icon: app.icon, contentHTML: app.html, width: app.width, height: app.height, init: app.init });
+            toggleActionCenter();
+        }
+    });
+
     // --- Quick Settings Visual State Manager ---
     function updateQuickSettingsVisuals() {
         const themeBtn = document.getElementById('qs-theme');
         if (themeBtn) {
+            if (window.themeState && window.themeState.colors) {
+                currentTheme = window.themeState.colors.mode;
+            }
             const isDark = currentTheme === 'dark';
             if (isDark) {
                 themeBtn.classList.add('active');
@@ -747,19 +1085,27 @@ function initPortfolio() {
     }
 
     // --- Theme Logic ---
-    const themeKey = 'portfolio_theme';
-    let currentTheme = localStorage.getItem(themeKey) || 'dark';
+    let currentTheme = (window.themeState && window.themeState.colors) ? window.themeState.colors.mode : 'dark';
     
     function applyTheme(theme) {
-        if (theme === 'light') {
-            document.body.classList.add('theme-light');
-            document.body.classList.remove('theme-dark');
-        } else {
-            document.body.classList.add('theme-dark');
-            document.body.classList.remove('theme-light');
-        }
         currentTheme = theme;
-        localStorage.setItem(themeKey, theme);
+        if (window.themeState && window.saveTheme) {
+            window.themeState.colors.mode = theme;
+            window.themeState.colors.appMode = theme;
+            window.themeState.colors.windowsMode = theme;
+            window.saveTheme();
+        } else {
+            if (theme === 'light') {
+                document.body.classList.add('theme-light');
+                document.body.classList.remove('theme-dark');
+                document.documentElement.classList.add('theme-light');
+            } else {
+                document.body.classList.add('theme-dark');
+                document.body.classList.remove('theme-light');
+                document.documentElement.classList.remove('theme-light');
+            }
+            localStorage.setItem('portfolio_theme', theme);
+        }
         updateQuickSettingsVisuals();
     }
     applyTheme(currentTheme);
@@ -799,6 +1145,7 @@ function initPortfolio() {
             }
         }
     }
+    window.applyWallpaper = applyWallpaper;
     
     // Check if personalization themeState contains a saved custom wallpaper first
     let savedBg = wallpapers[0];

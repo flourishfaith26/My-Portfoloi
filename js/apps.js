@@ -198,7 +198,7 @@ window.apps = {
                 if (window.docx && window.docx.Packer) { doGenerate(); }
                 else {
                     const s = document.createElement('script');
-                    s.src = 'https://unpkg.com/docx@8/build/index.js';
+                    s.src = 'https://unpkg.com/docx@8.5.0/build/index.umd.js';
                     s.onload = doGenerate;
                     document.head.appendChild(s);
                 }
@@ -247,8 +247,12 @@ window.apps = {
                         </div>
                     </div>
                 `;
-                contentArea.querySelector('#btn-dl-pdf').addEventListener('click', () => window.print());
-                contentArea.querySelector('#btn-dl-docx').addEventListener('click', downloadDocx);
+                contentArea.querySelector('#btn-dl-pdf').addEventListener('click', () => {
+                    if (window.downloadCV_PDF) window.downloadCV_PDF();
+                });
+                contentArea.querySelector('#btn-dl-docx').addEventListener('click', () => {
+                    if (window.downloadCV_DOCX) window.downloadCV_DOCX();
+                });
             };
 
             // ── Skills ───────────────────────────────────────────────────
@@ -579,15 +583,61 @@ window.apps = {
 
                 <!-- Fullscreen Lightbox -->
                 <div id="gallery-lightbox" class="lightbox">
-                    <div class="d-flex justify-content-end p-3 w-100">
-                        <button class="win-control-btn close fs-3 lightbox-close" id="lightbox-close">✕</button>
+                    <!-- Top Toolbar -->
+                    <div class="lightbox-toolbar d-flex justify-content-between align-items-center p-3 w-100 position-absolute top-0 start-0 z-3">
+                        <div class="d-flex align-items-center gap-2 text-white ps-2">
+                            <i class="bi bi-images fs-5 text-primary"></i>
+                            <span class="fw-semibold text-shadow" style="font-size:0.85rem;" id="lightbox-title-text">Photos</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-sm text-white border-0 py-1 px-3 d-flex align-items-center gap-2 shadow-none" id="lightbox-set-wallpaper" style="font-size: 0.8rem; background: rgba(255,255,255,0.08); border-radius:4px;">
+                                <i class="bi bi-display"></i> Set as background
+                            </button>
+                            <button class="btn btn-sm text-white border-0 py-1 px-3 d-flex align-items-center gap-2 shadow-none" id="lightbox-info-btn" style="font-size: 0.8rem; background: rgba(255,255,255,0.08); border-radius:4px;">
+                                <i class="bi bi-info-circle"></i> Info
+                            </button>
+                            <button class="win-control-btn close text-white border-0 bg-transparent fs-5 px-3 py-1" id="lightbox-close">✕</button>
+                        </div>
                     </div>
-                    <div class="flex-grow-1 d-flex align-items-center justify-content-between px-4 w-100 position-relative">
+                    
+                    <!-- Content Area -->
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-between px-4 w-100 position-relative" style="margin-top:60px;">
                         <button class="btn btn-outline-light rounded-circle fs-4 p-2 d-flex align-items-center justify-content-center shadow lightbox-nav" id="lightbox-prev">←</button>
-                        <img src="" class="lightbox-img shadow-lg" id="lightbox-img">
+                        <div class="d-flex align-items-center justify-content-center flex-grow-1 h-100" style="padding: 20px;">
+                            <img src="" class="lightbox-img shadow-lg" id="lightbox-img" style="max-height: calc(100vh - 180px); max-width: calc(100% - 100px); object-fit: contain;">
+                        </div>
                         <button class="btn btn-outline-light rounded-circle fs-4 p-2 d-flex align-items-center justify-content-center shadow lightbox-nav" id="lightbox-next">→</button>
                     </div>
-                    <div class="p-4 text-center text-white fs-5" id="lightbox-caption"></div>
+                    
+                    <!-- Caption (hidden overlay) -->
+                    <div class="p-4 text-center text-white fs-5" id="lightbox-caption" style="display:none;"></div>
+                    
+                    <!-- Info Sidebar -->
+                    <div class="lightbox-sidebar" id="lightbox-sidebar">
+                        <div class="lightbox-sidebar-header">File Info</div>
+                        <div class="lightbox-sidebar-content">
+                            <div class="lightbox-meta-item">
+                                <div class="lightbox-meta-label">Title</div>
+                                <div class="lightbox-meta-value fw-semibold" id="meta-title">-</div>
+                            </div>
+                            <div class="lightbox-meta-item">
+                                <div class="lightbox-meta-label">Date Taken</div>
+                                <div class="lightbox-meta-value" id="meta-date">-</div>
+                            </div>
+                            <div class="lightbox-meta-item">
+                                <div class="lightbox-meta-label">Category</div>
+                                <div class="lightbox-meta-value" id="meta-category">-</div>
+                            </div>
+                            <div class="lightbox-meta-item">
+                                <div class="lightbox-meta-label">Description</div>
+                                <div class="lightbox-meta-value" id="meta-desc" style="line-height:1.4;">-</div>
+                            </div>
+                            <div class="lightbox-meta-item">
+                                <div class="lightbox-meta-label">Tags</div>
+                                <div id="meta-tags"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `,
@@ -599,6 +649,9 @@ window.apps = {
             const btnClose = winEl.querySelector('#lightbox-close');
             const btnPrev = winEl.querySelector('#lightbox-prev');
             const btnNext = winEl.querySelector('#lightbox-next');
+            const btnWallpaper = winEl.querySelector('#lightbox-set-wallpaper');
+            const btnInfo = winEl.querySelector('#lightbox-info-btn');
+            const sidebar = winEl.querySelector('#lightbox-sidebar');
 
             let currentIndex = 0;
 
@@ -606,7 +659,7 @@ window.apps = {
                 const src = window.utils.safeUrl(img.src) || '';
                 const title = window.utils.escapeHtml(img.caption || '');
                 return `
-                    <div class="col">
+                    <div class="col" style="cursor: pointer;">
                         <div class="position-relative overflow-hidden rounded">
                             <img src="${src}" loading="lazy" class="gallery-img w-100" data-index="${index}" title="${title}">
                         </div>
@@ -619,6 +672,26 @@ window.apps = {
                 const img = data.gallery[currentIndex];
                 lbImg.src = img.src;
                 lbCaption.textContent = img.caption;
+                
+                // Populate metadata sidebar
+                winEl.querySelector('#meta-title').textContent = img.caption || 'Untitled';
+                winEl.querySelector('#meta-date').textContent = img.date || 'June 2026';
+                winEl.querySelector('#meta-category').textContent = img.category || 'Portfolio';
+                winEl.querySelector('#meta-desc').textContent = img.description || 'No description provided.';
+                
+                const tagsContainer = winEl.querySelector('#meta-tags');
+                tagsContainer.innerHTML = '';
+                if (img.tags && img.tags.length) {
+                    img.tags.forEach(tag => {
+                        const chip = document.createElement('span');
+                        chip.className = 'lightbox-tag-chip';
+                        chip.textContent = tag;
+                        tagsContainer.appendChild(chip);
+                    });
+                } else {
+                    tagsContainer.innerHTML = '<span style="opacity:0.5; font-size:0.75rem;">None</span>';
+                }
+
                 lightbox.classList.add('show');
             };
 
@@ -628,9 +701,41 @@ window.apps = {
                 });
             });
 
-            btnClose.addEventListener('click', () => lightbox.classList.remove('show'));
+            btnClose.addEventListener('click', () => {
+                lightbox.classList.remove('show');
+                sidebar.classList.remove('show');
+                btnInfo.classList.remove('active');
+            });
+
             btnNext.addEventListener('click', () => showLightbox((currentIndex + 1) % data.gallery.length));
             btnPrev.addEventListener('click', () => showLightbox((currentIndex - 1 + data.gallery.length) % data.gallery.length));
+
+            btnInfo.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sidebar.classList.toggle('show');
+                btnInfo.classList.toggle('active');
+            });
+
+            btnWallpaper.addEventListener('click', () => {
+                const img = data.gallery[currentIndex];
+                if (!img) return;
+                
+                if (window.applyWallpaper) {
+                    window.applyWallpaper(img.src);
+                } else if (window.themeState && window.saveTheme) {
+                    window.themeState.wallpaper.type = 'picture';
+                    window.themeState.wallpaper.value = img.src;
+                    window.saveTheme();
+                }
+                
+                if (window.showToast) {
+                    window.showToast({
+                        icon: '🖼️',
+                        title: 'Wallpaper Updated',
+                        message: 'The desktop background has been changed successfully.'
+                    });
+                }
+            });
         }
     },
 
@@ -1020,7 +1125,8 @@ window.apps = {
                     ctx.clearRect(0, 0, w, h);
                     
                     // Grid
-                    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+                    const isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+                    ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.03)';
                     ctx.lineWidth = 1;
                     for (let x = 0; x < w; x += 15) {
                         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
@@ -1057,7 +1163,8 @@ window.apps = {
                     ctx.clearRect(0, 0, w, h);
                     
                     // Draw grid blocks
-                    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                    const isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+                    ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.04)';
                     ctx.lineWidth = 0.8;
                     for (let x = 0; x < w; x += 30) {
                         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
@@ -1506,10 +1613,20 @@ window.apps = {
                 try { return JSON.parse(localStorage.getItem('portfolio_blog_notes') || '[]'); } catch(e) { return []; }
             })();
 
-            // Merge saved content into data.blog
-            data.blog.forEach(note => {
-                const saved = savedNotes.find(s => s.title === note.title);
-                if (saved) note.content = saved.content;
+            // Merge saved content, and restore notepad-created custom notes that aren't already there
+            savedNotes.forEach(saved => {
+                const existing = data.blog.find(n => n.title === saved.title);
+                if (existing) {
+                    existing.content = saved.content;
+                } else if (saved.isCustom && !saved.isDesktopFile) {
+                    // Restore notepad-created custom note that wasn't already loaded
+                    data.blog.push({
+                        title: saved.title,
+                        date: saved.date || new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }),
+                        content: saved.content,
+                        isCustom: true
+                    });
+                }
             });
 
             // ── Apply Theme ────────────────────────────────────────────────
@@ -1517,8 +1634,7 @@ window.apps = {
                 npTheme = theme;
                 root.classList.remove('np-dark', 'np-light');
                 if (theme === 'system') {
-                    const sysDark = document.documentElement.classList.contains('theme-light');
-                    root.classList.add(sysDark ? 'np-light' : 'np-dark');
+                    // Let CSS handle dynamic system theme syncing
                 } else {
                     root.classList.add(theme === 'light' ? 'np-light' : 'np-dark');
                 }
@@ -1553,7 +1669,13 @@ window.apps = {
             // ── Persist Notes ──────────────────────────────────────────────
             function persistNotes() {
                 try {
-                    const toSave = data.blog.map(n => ({ title: n.title, content: n.content, isCustom: !!n.isCustom }));
+                    const toSave = data.blog.map(n => ({ 
+                        title: n.title, 
+                        content: n.content, 
+                        isCustom: !!n.isCustom,
+                        isDesktopFile: !!n.isDesktopFile,
+                        date: n.date
+                    }));
                     localStorage.setItem('portfolio_blog_notes', JSON.stringify(toSave));
                 } catch(e) {}
                 // Also save custom desktop files
