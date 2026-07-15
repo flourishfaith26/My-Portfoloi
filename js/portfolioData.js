@@ -2,7 +2,7 @@ const portfolioData = {
     name: "Odeiran Blosson T.",
     title: "Frontend Engineer",
     bio: "Results-driven Frontend Engineer with 4+ years of professional experience building responsive, accessible, and high-performance web applications. Specialized in React, TypeScript, Next.js, and modern CSS frameworks. Proven track record of improving performance metrics, optimizing asset delivery, and developing reusable component libraries that scale.",
-    avatar: "https://ui-avatars.com/api/?name=Odeiran+Blosson+T.&background=0078D4&color=fff&size=150",
+    avatar: "assets/avatar.png",
     skills: [
         { category: "Frontend", items: [ { name: "React / Next.js", level: 90 }, { name: "TypeScript", level: 85 }, { name: "JavaScript (ES6+)", level: 90 }, { name: "HTML5 / CSS3 / Sass", level: 95 }, { name: "Tailwind CSS", level: 90 } ] },
         { category: "Tools & Methods", items: [ { name: "Git & Version Control", level: 92 }, { name: "REST APIs & GraphQL", level: 85 }, { name: "Jest & React Testing Library", level: 80 }, { name: "Vite / Webpack", level: 80 } ] }

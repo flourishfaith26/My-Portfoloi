@@ -1035,12 +1035,54 @@ body.is-resizing * { user-select: none !important; }
     border: 1px solid rgba(255,255,255,0.12);
     background: rgba(255,255,255,0.08);
     flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about-avatar-wrap:hover {
+    transform: scale(1.04);
+    border-color: var(--win-accent, #0078d4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .about-avatar-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.about-avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    gap: 4px;
+}
+
+.about-avatar-wrap:hover .about-avatar-overlay {
+    opacity: 1;
+}
+
+.about-avatar-overlay i {
+    font-size: 1.4rem;
+}
+
+.about-avatar-overlay span {
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .about-hero-info {
@@ -2265,6 +2307,30 @@ body.is-resizing * { user-select: none !important; }
     display: inline-block; 
     align-self: flex-start; 
 }
+.fe-card-badge.fe-status-completed {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #34d399 !important;
+}
+.fe-card-badge.fe-status-in-progress {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #fbbf24 !important;
+}
+.fe-card-badge.fe-status-archived {
+    background: rgba(156, 163, 175, 0.15) !important;
+    color: #d1d5db !important;
+}
+.theme-light .fe-card-badge.fe-status-completed {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #047857 !important;
+}
+.theme-light .fe-card-badge.fe-status-in-progress {
+    background: rgba(245, 158, 11, 0.12) !important;
+    color: #b45309 !important;
+}
+.theme-light .fe-card-badge.fe-status-archived {
+    background: rgba(107, 114, 128, 0.12) !important;
+    color: #374151 !important;
+}
 .fe-card-color-strip { 
     width: 24px; 
     height: 3px; 
@@ -2831,6 +2897,84 @@ body.is-resizing * { user-select: none !important; }
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.02);
 }
 
+/* Custom Premium Project Stats Badges */
+.project-stats-badge {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: capitalize;
+    border-radius: 6px !important;
+    letter-spacing: 0.3px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+/* Category Badge (Subtle dark-glass with white/light text) */
+.badge-category {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Completed Status Badge (Fluent Green) */
+.badge-status-completed {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #34d399 !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+/* In-Progress Status Badge (Fluent Gold/Orange) */
+.badge-status-in-progress {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #fbbf24 !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+}
+
+/* Archived / Other Status Badge (Fluent Grey/Red) */
+.badge-status-archived {
+    background: rgba(156, 163, 175, 0.15) !important;
+    color: #d1d5db !important;
+    border: 1px solid rgba(156, 163, 175, 0.3) !important;
+}
+
+.badge-status-default {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #fca5a5 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+/* Light Mode Overrides for Project Stats Badges */
+.theme-light .badge-category {
+    background: rgba(0, 0, 0, 0.06) !important;
+    color: rgba(0, 0, 0, 0.8) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.theme-light .badge-status-completed {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #047857 !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+}
+
+.theme-light .badge-status-in-progress {
+    background: rgba(245, 158, 11, 0.12) !important;
+    color: #b45309 !important;
+    border: 1px solid rgba(245, 158, 11, 0.25) !important;
+}
+
+.theme-light .badge-status-archived {
+    background: rgba(107, 114, 128, 0.12) !important;
+    color: #374151 !important;
+    border: 1px solid rgba(107, 114, 128, 0.25) !important;
+}
+
+.theme-light .badge-status-default {
+    background: rgba(220, 38, 38, 0.12) !important;
+    color: #991b1b !important;
+    border: 1px solid rgba(220, 38, 38, 0.25) !important;
+}
+
+
 .project-badge-pill {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -3167,12 +3311,12 @@ body.is-resizing * { user-select: none !important; }
     flex-shrink: 0;
 }
 
-.np-search {
+.notepad-app .np-search {
     width: 100%;
-    background: var(--np-active);
-    border: 1px solid var(--np-border);
-    border-radius: 4px;
-    color: var(--np-text);
+    background: var(--np-active) !important;
+    border: 1px solid var(--np-border) !important;
+    border-radius: 4px !important;
+    color: var(--np-text) !important;
     font: inherit;
     font-size: 0.78rem;
     padding: 4px 8px;
@@ -3181,8 +3325,10 @@ body.is-resizing * { user-select: none !important; }
     transition: border-color 0.15s;
 }
 
-.np-search:focus {
-    border-color: var(--win-accent);
+.notepad-app .np-search:focus {
+    border-color: var(--win-accent) !important;
+    background: var(--np-active) !important;
+    box-shadow: none !important;
 }
 
 .np-search::placeholder {
@@ -3278,14 +3424,15 @@ body.is-resizing * { user-select: none !important; }
     user-select: none;
 }
 
-.np-editor {
+.notepad-app .np-editor {
     flex-grow: 1;
     width: 100%;
-    border: none;
-    outline: none;
+    border: none !important;
+    outline: none !important;
     resize: none;
-    background: var(--np-bg-editor);
-    color: var(--np-text);
+    background: var(--np-bg-editor) !important;
+    color: var(--np-text) !important;
+    border-radius: 0px !important;
     font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
     font-size: 14px;
     line-height: 1.6;
@@ -3293,6 +3440,13 @@ body.is-resizing * { user-select: none !important; }
     box-sizing: border-box;
     caret-color: var(--win-accent);
     transition: font-size 0.1s ease;
+}
+
+.notepad-app .np-editor:focus {
+    background: var(--np-bg-editor) !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
 }
 
 .np-editor::placeholder {

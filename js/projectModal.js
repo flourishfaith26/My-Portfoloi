@@ -441,8 +441,8 @@ window.projectModal = {
             reader.readAsDataURL(file);
         });
 
-        btnUrl.addEventListener('click', () => {
-            const url = prompt('Enter image URL:');
+        btnUrl.addEventListener('click', async () => {
+            const url = await prompt('Enter image URL:', '', 'Project Image URL');
             if (url) {
                 const img = new Image();
                 img.onload = () => {

@@ -211,9 +211,14 @@ window.apps = {
                     <div class="about-hero">
                         <div class="about-hero-bg"></div>
                         <div class="about-hero-inner">
-                            <div class="about-avatar-wrap">
-                                <img src="${avatarSrc}" alt="Avatar" loading="lazy" class="about-avatar-img">
+                            <div class="about-avatar-wrap" id="about-avatar-btn" title="Change profile picture">
+                                <img src="${avatarSrc}" alt="Avatar" loading="lazy" class="about-avatar-img" id="about-avatar-preview">
+                                <div class="about-avatar-overlay">
+                                    <i class="bi bi-camera"></i>
+                                    <span>Change</span>
+                                </div>
                             </div>
+                            <input type="file" id="about-avatar-file" accept="image/*" style="display:none;">
                             <div class="about-hero-info">
                                 <h2 class="about-hero-name">${window.utils.escapeHtml(data.name || '')}</h2>
                                 <div class="about-hero-title">${window.utils.escapeHtml(data.title || '')}</div>
@@ -247,6 +252,70 @@ window.apps = {
                         </div>
                     </div>
                 `;
+
+                // Interactive profile avatar photo change
+                const avatarBtn = contentArea.querySelector('#about-avatar-btn');
+                const avatarFile = contentArea.querySelector('#about-avatar-file');
+                const avatarPreview = contentArea.querySelector('#about-avatar-preview');
+
+                if (avatarBtn && avatarFile) {
+                    avatarBtn.addEventListener('click', () => avatarFile.click());
+                    avatarFile.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            if (file.size > 2 * 1024 * 1024) {
+                                if (window.showToast) {
+                                    window.showToast({
+                                        icon: '⚠️',
+                                        title: 'File too large',
+                                        message: 'Please choose an image smaller than 2MB.'
+                                    });
+                                }
+                                return;
+                            }
+
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                                const base64Data = event.target.result;
+                                data.avatar = base64Data;
+                                window.portfolioData.avatar = base64Data;
+
+                                if (window.portfolioStorage && window.portfolioStorage.saveProfile) {
+                                    const success = window.portfolioStorage.saveProfile(window.portfolioData);
+                                    if (success) {
+                                        if (avatarPreview) avatarPreview.src = base64Data;
+
+                                        // Sync contact app if open
+                                        if (window.wm && window.wm.windows) {
+                                            const contactWin = window.wm.windows['contact'];
+                                            if (contactWin && window.apps && window.apps['contact'] && typeof window.apps['contact'].init === 'function') {
+                                                try { window.apps['contact'].init(contactWin.winEl, window.portfolioData); } catch(err){}
+                                            }
+                                        }
+
+                                        if (window.showToast) {
+                                            window.showToast({
+                                                icon: '✅',
+                                                title: 'Avatar Updated',
+                                                message: 'Your profile picture has been saved successfully.'
+                                            });
+                                        }
+                                    } else {
+                                        if (window.showToast) {
+                                            window.showToast({
+                                                icon: '❌',
+                                                title: 'Update Failed',
+                                                message: 'Could not save the profile picture.'
+                                            });
+                                        }
+                                    }
+                                }
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                }
+
                 contentArea.querySelector('#btn-dl-pdf').addEventListener('click', () => {
                     if (window.downloadCV_PDF) window.downloadCV_PDF();
                 });
@@ -981,8 +1050,12 @@ window.apps = {
                 cpuTotalEl.textContent = `${(activeDevCpu + 3.2).toFixed(1)}%`;
                 procCountEl.textContent = allItems.length;
 
+                const isLight = document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light');
+                const baseBg = isLight ? '#f3f3f3' : '#1e1e1e';
+                const tableClass = isLight ? 'table-light' : 'table-dark';
+
                 content.innerHTML = `
-                    <table class="table table-dark table-hover table-borderless m-0" style="background: transparent; font-size: 0.8rem;">
+                    <table class="table ${tableClass} table-hover table-borderless m-0" style="background: transparent; font-size: 0.8rem;">
                         <thead class="table-sticky-header" style="background: #1e1e1e;">
                             <tr>
                                 <th class="text-white-50 fw-normal py-2 ps-3">Name</th>
@@ -996,9 +1069,9 @@ window.apps = {
                                 const isSelected = selectedRowData && selectedRowData.name === item.rawName && selectedRowData.category === item.category;
                                 const cpuPct = item.cpu.toFixed(1);
                                 
-                                // Color intensities
-                                const cpuBg = item.isSystem && item.name.includes("Idle") ? 'transparent' : `rgba(0, 120, 212, ${Math.min(item.cpu / 15, 0.65)})`;
-                                const memBg = `rgba(138, 43, 226, ${Math.min(item.mem / 180, 0.65)})`;
+                                // Color intensities blended with base bg to avoid bleed-through
+                                const cpuBg = item.isSystem && item.name.includes("Idle") ? baseBg : `linear-gradient(rgba(0, 120, 212, ${Math.min(item.cpu / 15, 0.65)}), rgba(0, 120, 212, ${Math.min(item.cpu / 15, 0.65)})), ${baseBg}`;
+                                const memBg = `linear-gradient(rgba(138, 43, 226, ${Math.min(item.mem / 180, 0.65)}), rgba(138, 43, 226, ${Math.min(item.mem / 180, 0.65)})), ${baseBg}`;
 
                                 return `
                                     <tr class="${isSelected ? 'selected-row' : ''}" data-raw-name="${item.rawName}" data-category="${item.category}" data-system="${item.isSystem}" style="cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.02);">
@@ -1771,12 +1844,12 @@ window.apps = {
             }
 
             // ── New Note ──────────────────────────────────────────────────
-            function createNewNote() {
-                const title = prompt('Enter note title:', 'Untitled Note');
+            async function createNewNote() {
+                const title = await prompt('Enter note title:', 'Untitled Note', 'New Note Title');
                 if (!title || !title.trim()) return;
                 const trimmed = title.trim();
                 if (data.blog.some(n => n.title === trimmed)) {
-                    alert(`A note titled "${trimmed}" already exists.`); return;
+                    await alert(`A note titled "${trimmed}" already exists.`, 'New Note Title'); return;
                 }
                 const now = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
                 data.blog.unshift({ title: trimmed, date: now, content: '', isCustom: true });
@@ -1786,10 +1859,10 @@ window.apps = {
             }
 
             // ── Delete Note ───────────────────────────────────────────────
-            function deleteCurrentNote() {
+            async function deleteCurrentNote() {
                 if (activeIndex < 0 || !data.blog[activeIndex]) return;
                 const note = data.blog[activeIndex];
-                if (!confirm(`Delete "${note.title}"? This cannot be undone.`)) return;
+                if (!await confirm(`Delete "${note.title}"? This cannot be undone.`, 'Delete Note')) return;
 
                 // Remove desktop icon if custom
                 if (note.isCustom) {

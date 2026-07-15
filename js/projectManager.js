@@ -366,11 +366,11 @@ window.projectManager = {
                         <div class="project-stats-card d-flex flex-column gap-2 mb-3">
                             <div class="d-flex align-items-center justify-content-between">
                                 <span class="text-white-50 small">Category</span>
-                                <span class="badge bg-secondary-subtle text-white-50 px-2 py-1">${safeCategory}</span>
+                                <span class="badge project-stats-badge badge-category px-2 py-1">${safeCategory}</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between border-top border-secondary pt-2">
                                 <span class="text-white-50 small">Status</span>
-                                <span class="badge ${p.status === 'completed' ? 'bg-success-subtle text-success' : p.status === 'in-progress' ? 'bg-warning-subtle text-warning' : 'bg-danger-subtle text-danger'} px-2 py-1">${safeStatus}</span>
+                                <span class="badge project-stats-badge badge-status-${(p.status || 'default').toLowerCase()} px-2 py-1">${safeStatus}</span>
                             </div>
                             ${p.githubMeta ? `
                             <div class="d-flex align-items-center justify-content-between border-top border-secondary pt-2">

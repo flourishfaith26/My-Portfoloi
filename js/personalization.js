@@ -265,13 +265,13 @@ window.applyTheme = function(state) {
     }
 };
 
-window.saveTheme = function() {
+window.saveTheme = async function() {
     try {
         localStorage.setItem('portfolio_theme', JSON.stringify(window.themeState));
     } catch(e) {
         console.error("Failed to save theme to localStorage:", e);
         if (e.name === 'QuotaExceededError') {
-            alert("Error: The image is too large to save. Try picking a smaller image.");
+            await alert("Error: The image is too large to save. Try picking a smaller image.");
         }
     }
     window.applyTheme(window.themeState);
@@ -410,6 +410,43 @@ window.apps['personalize'] = {
         .pers-btn-cancel:hover{background:rgba(255,255,255,0.14)}
         .pers-btn-apply{background:var(--win-accent,#0078D4);color:#fff}
         .pers-btn-apply:hover{opacity:.88}
+        /* --- Light Mode styles --- */
+        .theme-light .pers-app-root{background:rgba(243,243,248,0.98);color:#000}
+        .theme-light .pers-sidebar{background:rgba(228,228,235,0.95);border-right:1px solid rgba(0,0,0,0.08)}
+        .theme-light .pers-sidebar-brand{color:#000;border-bottom:1px solid rgba(0,0,0,0.07)}
+        .theme-light .pers-nav-item{color:rgba(0,0,0,0.75)}
+        .theme-light .pers-nav-item:hover{background:rgba(0,0,0,0.05);color:#000}
+        .theme-light .pers-nav-item.active{background:rgba(0,120,212,0.15);color:#000;font-weight:500}
+        .theme-light .pers-reset-btn{background:rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.1);color:rgba(0,0,0,0.7)}
+        .theme-light .pers-reset-btn:hover{background:rgba(255,80,80,0.1);border-color:rgba(255,80,80,0.2);color:#e85c5c}
+        .theme-light .pers-preview-bar{border-bottom:1px solid rgba(0,0,0,0.07);background:rgba(255,255,255,0.4)}
+        .theme-light .pers-preview-label{color:rgba(0,0,0,0.45)}
+        .theme-light .pers-content::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.15)}
+        .theme-light .pers-section-header{color:rgba(0,0,0,0.4)}
+        .theme-light .pers-card{background:rgba(255,255,255,0.65);border:1px solid rgba(0,0,0,0.08)}
+        .theme-light .pers-divider{border-top:1px solid rgba(0,0,0,0.06)}
+        .theme-light .pers-row-title{color:#000}
+        .theme-light .pers-row-desc{color:rgba(0,0,0,0.5)}
+        .theme-light .pers-select{background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.15);color:#000}
+        .theme-light .pers-select option{background:#ffffff;color:#000}
+        .theme-light .pers-toggle-track{background:rgba(0,0,0,0.15)}
+        .theme-light .pers-toggle-thumb{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+        .theme-light .pers-slider{background:rgba(0,0,0,0.12)}
+        .theme-light .pers-slider-val{color:rgba(0,0,0,0.6)}
+        .theme-light .pers-type-tab{border:1px solid rgba(0,0,0,0.12);color:rgba(0,0,0,0.6);background:rgba(255,255,255,0.6)}
+        .theme-light .pers-type-tab.active,.theme-light .pers-type-tab:hover{background:rgba(0,120,212,0.15);border-color:var(--win-accent,#0078D4);color:#000}
+        .theme-light .pers-wp-label{color:rgba(0,0,0,0.65)}
+        .theme-light .pers-browse-label{border:1px dashed rgba(0,0,0,0.2);color:rgba(0,0,0,0.65)}
+        .theme-light .pers-browse-label:hover{border-color:var(--win-accent,#0078D4);color:#000;background:rgba(0,120,212,0.06)}
+        .theme-light .pers-accent-swatch:hover,.theme-light .pers-accent-swatch.active{border-color:#000}
+        .theme-light .pers-theme-card{border:2px solid rgba(0,0,0,0.08)}
+        .theme-light .pers-theme-name{background:rgba(255,255,255,0.85);color:rgba(0,0,0,0.8)}
+        .theme-light .pers-font-preview{color:rgba(0,0,0,0.8)}
+        .theme-light .pers-confirm-box{background:#ffffff;border:1px solid rgba(0,0,0,0.15);box-shadow:0 24px 64px rgba(0,0,0,0.2)}
+        .theme-light .pers-confirm-title{color:#000}
+        .theme-light .pers-confirm-desc{color:rgba(0,0,0,0.6)}
+        .theme-light .pers-btn-cancel{background:rgba(0,0,0,0.05);color:rgba(0,0,0,0.7)}
+        .theme-light .pers-btn-cancel:hover{background:rgba(0,0,0,0.1)}
         </style>
     `,
     init(winEl) {
@@ -736,8 +773,8 @@ window.apps['personalize'] = {
             });
         });
 
-        winEl.querySelector('#pers-reset-btn').addEventListener('click',()=>{
-            if (confirm('Restore all personalization settings to default?')) {
+        winEl.querySelector('#pers-reset-btn').addEventListener('click',async ()=>{
+            if (await confirm('Restore all personalization settings to default?')) {
                 window.resetTheme(); updateLivePreview(); navItems[0].click();
             }
         });

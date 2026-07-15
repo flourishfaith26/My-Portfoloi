@@ -384,7 +384,7 @@ window.apps.projects = {
                         card.innerHTML = `
                             ${thumbHtml}
                             <div class="fe-card-name" title="${safeName}">${displayHTML}</div>
-                            ${item.status ? `<div class="fe-card-badge">${window.utils.escapeHtml(item.status)}</div>` : ''}
+                            ${item.status ? `<div class="fe-card-badge fe-status-${item.status.toLowerCase()}">${window.utils.escapeHtml(item.status)}</div>` : ''}
                             <div class="fe-card-actions">
                                 <button class="btn btn-sm btn-outline-light fe-card-edit" title="Edit"><i class="bi bi-pencil"></i></button>
                                 <button class="btn btn-sm btn-outline-danger fe-card-delete" title="Delete"><i class="bi bi-trash"></i></button>

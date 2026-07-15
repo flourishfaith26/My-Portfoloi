@@ -106,10 +106,10 @@ function initContextMenu() {
         };
 
         if (isCustom) {
-            iconCtxMenu.querySelector('#ctx-icon-delete').onclick = () => {
+            iconCtxMenu.querySelector('#ctx-icon-delete').onclick = async () => {
                 iconCtxMenu.classList.add('d-none');
                 
-                if (confirm(`Delete "${label}"? This action cannot be undone.`)) {
+                if (await confirm(`Delete "${label}"? This action cannot be undone.`, 'Delete Desktop Item')) {
                     iconEl.remove();
                     
                     const customIcons = JSON.parse(localStorage.getItem('portfolio_custom_icons') || '[]');
@@ -310,9 +310,9 @@ function initContextMenu() {
     // Actions - New Folder
     const newFolderBtn = document.getElementById('ctx-new-folder');
     if (newFolderBtn) {
-        newFolderBtn.addEventListener('click', () => {
+        newFolderBtn.addEventListener('click', async () => {
             ctxMenu.classList.add('d-none');
-            const name = prompt("Enter folder name:", "New Folder");
+            const name = await prompt("Enter folder name:", "New Folder", "New Folder");
             if (name && name.trim()) {
                 if (window.iconGrid && window.iconGrid.createDynamicIcon) {
                     window.iconGrid.createDynamicIcon({
@@ -327,9 +327,9 @@ function initContextMenu() {
     // Actions - New Text Document
     const newFileBtn = document.getElementById('ctx-new-file');
     if (newFileBtn) {
-        newFileBtn.addEventListener('click', () => {
+        newFileBtn.addEventListener('click', async () => {
             ctxMenu.classList.add('d-none');
-            const name = prompt("Enter file name:", "New Text Document.txt");
+            const name = await prompt("Enter file name:", "New Text Document.txt", "New Text Document");
             if (name && name.trim()) {
                 let filename = name.trim();
                 if (!filename.endsWith('.txt')) {
