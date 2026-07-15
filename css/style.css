@@ -1666,14 +1666,18 @@ body.is-resizing * { user-select: none !important; }
     font-family: 'Consolas', 'Courier New', monospace;
     font-size: 14px;
 }
+.win-glass input.term-input,
 .term-input {
-    background: transparent;
-    border: none;
-    color: #cccccc;
+    background: transparent !important;
+    border: none !important;
+    color: #cccccc !important;
     font-family: inherit;
     font-size: inherit;
-    outline: none;
+    outline: none !important;
     width: 100%;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 .cursor-blink { animation: blink 1s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
