@@ -4174,6 +4174,31 @@ input:checked + .win-switch-slider:before {
 }
 
 
+/* Windows 11 Desktop Refresh effects */
+body.desktop-refreshing,
+body.desktop-refreshing * {
+  cursor: progress !important;
+}
 
+.desktop-icon.refresh-flicker {
+  animation: win11RefreshFlicker 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
 
-
+@keyframes win11RefreshFlicker {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 0.15;
+    transform: scale(0.96);
+  }
+  75% {
+    opacity: 0.15;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1100,6 +1100,42 @@
         }
     }
 
+    // Windows 11 desktop refresh simulation
+    function refreshDesktop() {
+        // Deselect all desktop icons
+        document.querySelectorAll('.desktop-icon').forEach(icon => {
+            icon.classList.remove('selected');
+        });
+
+        // Blur any focused element
+        if (document.activeElement && document.activeElement !== document.body) {
+            document.activeElement.blur();
+        }
+
+        // Apply cursor spinner to body
+        document.body.classList.add('desktop-refreshing');
+
+        // Apply flicker animation to desktop icons
+        const icons = document.querySelectorAll('.desktop-icon');
+        icons.forEach(icon => {
+            // Force reflow to allow re-triggering the animation if clicked repeatedly
+            icon.classList.remove('refresh-flicker');
+            void icon.offsetWidth; 
+            icon.classList.add('refresh-flicker');
+        });
+
+        // Re-read icon positions and restore alignment silently
+        restoreIconPositions();
+
+        // Clear states after animation completes
+        setTimeout(() => {
+            document.body.classList.remove('desktop-refreshing');
+            icons.forEach(icon => {
+                icon.classList.remove('refresh-flicker');
+            });
+        }, 500);
+    }
+
     // Expose APIs globally
     window.iconGrid = {
         init: init,
@@ -1108,7 +1144,8 @@
         toggleSnapToGrid: toggleSnapToGrid,
         getSnapToGrid: getSnapToGrid,
         createDynamicIcon: createDynamicIcon,
-        saveCustomFileContent: saveCustomFileContent
+        saveCustomFileContent: saveCustomFileContent,
+        refreshDesktop: refreshDesktop
     };
 
 })();

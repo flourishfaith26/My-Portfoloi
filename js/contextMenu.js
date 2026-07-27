@@ -239,11 +239,21 @@ function initContextMenu() {
     });
 
     // Actions - Refresh
-    const refreshBtn = document.getElementById('ctx-refresh');
-    if(refreshBtn) refreshBtn.addEventListener('click', () => location.reload());
+    const refreshBtn = ctxMenu.querySelector('#ctx-refresh');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            if (ctxMenu) {
+                ctxMenu.classList.add('d-none');
+                if (window.keybindings) window.keybindings.unregisterPanel('context-menu');
+            }
+            if (window.iconGrid && window.iconGrid.refreshDesktop) {
+                window.iconGrid.refreshDesktop();
+            }
+        });
+    }
     
     // Actions - View Submenu
-    const toggleSnapBtn = document.getElementById('ctx-toggle-snap');
+    const toggleSnapBtn = ctxMenu.querySelector('#ctx-toggle-snap');
     if (toggleSnapBtn) {
         toggleSnapBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -258,7 +268,7 @@ function initContextMenu() {
         });
     }
 
-    const alignGridBtn = document.getElementById('ctx-align-grid');
+    const alignGridBtn = ctxMenu.querySelector('#ctx-align-grid');
     if (alignGridBtn) {
         alignGridBtn.addEventListener('click', () => {
             if (window.iconGrid) {
@@ -269,7 +279,7 @@ function initContextMenu() {
     }
 
     // Actions - Sort by Submenu
-    const sortNameBtn = document.getElementById('ctx-sort-name');
+    const sortNameBtn = ctxMenu.querySelector('#ctx-sort-name');
     if (sortNameBtn) {
         sortNameBtn.addEventListener('click', () => {
             if (window.iconGrid) window.iconGrid.sortIcons('name');
@@ -277,7 +287,7 @@ function initContextMenu() {
         });
     }
 
-    const sortTypeBtn = document.getElementById('ctx-sort-type');
+    const sortTypeBtn = ctxMenu.querySelector('#ctx-sort-type');
     if (sortTypeBtn) {
         sortTypeBtn.addEventListener('click', () => {
             if (window.iconGrid) window.iconGrid.sortIcons('type');
@@ -285,7 +295,7 @@ function initContextMenu() {
         });
     }
 
-    const sortDateBtn = document.getElementById('ctx-sort-date');
+    const sortDateBtn = ctxMenu.querySelector('#ctx-sort-date');
     if (sortDateBtn) {
         sortDateBtn.addEventListener('click', () => {
             if (window.iconGrid) window.iconGrid.sortIcons('date');
@@ -294,9 +304,10 @@ function initContextMenu() {
     }
 
     // Actions - Personalization / Display / About
-    if(document.getElementById('ctx-personalize')) {
-        document.getElementById('ctx-personalize').addEventListener('click', () => {
-            if(window.wm && window.apps['personalize']) {
+    const personalizeBtn = ctxMenu.querySelector('#ctx-personalize');
+    if (personalizeBtn) {
+        personalizeBtn.addEventListener('click', () => {
+            if (window.wm && window.apps['personalize']) {
                 const app = window.apps['personalize'];
                 window.wm.openWindow({
                     id: 'personalize', title: app.title, icon: app.icon,
@@ -308,7 +319,7 @@ function initContextMenu() {
     }
 
     // Actions - New Folder
-    const newFolderBtn = document.getElementById('ctx-new-folder');
+    const newFolderBtn = ctxMenu.querySelector('#ctx-new-folder');
     if (newFolderBtn) {
         newFolderBtn.addEventListener('click', async () => {
             ctxMenu.classList.add('d-none');
@@ -325,7 +336,7 @@ function initContextMenu() {
     }
 
     // Actions - New Text Document
-    const newFileBtn = document.getElementById('ctx-new-file');
+    const newFileBtn = ctxMenu.querySelector('#ctx-new-file');
     if (newFileBtn) {
         newFileBtn.addEventListener('click', async () => {
             ctxMenu.classList.add('d-none');
@@ -345,18 +356,24 @@ function initContextMenu() {
         });
     }
 
-    document.getElementById('ctx-display').addEventListener('click', () => {
-        const app = document.querySelector('[data-app="about"]');
-        if (app) app.dispatchEvent(new Event('dblclick'));
-        ctxMenu.classList.add('d-none');
-    });
+    const displayBtn = ctxMenu.querySelector('#ctx-display');
+    if (displayBtn) {
+        displayBtn.addEventListener('click', () => {
+            const app = document.querySelector('[data-app="about"]');
+            if (app) app.dispatchEvent(new Event('dblclick'));
+            ctxMenu.classList.add('d-none');
+        });
+    }
 
-    document.getElementById('ctx-about').addEventListener('click', () => {
-        if (window.showToast) {
-            window.showToast({ icon: 'ℹ️', title: 'About Portfolio', message: 'Windows 11 Portfolio built with Vanilla JS, HTML, CSS.', duration: 5000 });
-        }
-        ctxMenu.classList.add('d-none');
-    });
+    const aboutBtn = ctxMenu.querySelector('#ctx-about');
+    if (aboutBtn) {
+        aboutBtn.addEventListener('click', () => {
+            if (window.showToast) {
+                window.showToast({ icon: 'ℹ️', title: 'About Portfolio', message: 'Windows 11 Portfolio built with Vanilla JS, HTML, CSS.', duration: 5000 });
+            }
+            ctxMenu.classList.add('d-none');
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', initContextMenu);

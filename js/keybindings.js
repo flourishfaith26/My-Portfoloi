@@ -105,6 +105,14 @@ document.addEventListener('keydown', (e) => {
         }
     }
 
+    // F5 Desktop Refresh
+    if (e.key === 'F5') {
+        e.preventDefault();
+        if (window.iconGrid && window.iconGrid.refreshDesktop) {
+            window.iconGrid.refreshDesktop();
+        }
+    }
+
     // Ctrl + Alt + T
     if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 't') {
         e.preventDefault();

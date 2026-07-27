@@ -407,6 +407,9 @@ window.projectManager = {
                             <a href="${window.utils.escapeHtml(p.demo)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light d-flex align-items-center justify-content-center gap-2 px-4 py-2 flex-grow-1" style="border-radius: 8px; font-weight: 500;">
                                 <i class="bi bi-box-arrow-up-right"></i> Live Demo
                             </a>` : ''}
+                            <button class="btn btn-outline-info d-flex align-items-center justify-content-center gap-2 px-4 py-2 flex-grow-1 fe-detail-linkedin" style="border-radius: 8px; font-weight: 500;">
+                                <i class="bi bi-linkedin"></i> Share to LinkedIn
+                            </button>
                             ${p.projectFile ? `
                             <button class="btn btn-outline-light d-flex align-items-center justify-content-center gap-2 px-3 py-2" id="fe-detail-openfile" style="border-radius: 8px;">
                                 <i class="bi bi-file-earmark-text"></i> Open File
@@ -462,6 +465,19 @@ window.projectManager = {
         if (removeFileBtn) removeFileBtn.addEventListener('click', () => {
             this.removeProjectFile(p.id, winEl);
         });
+        
+        const linkedinBtn = winEl.querySelector('.fe-detail-linkedin');
+        if (linkedinBtn) {
+            linkedinBtn.addEventListener('click', () => {
+                if (window.openLinkedInShareApp) {
+                    window.openLinkedInShareApp(p);
+                } else {
+                    if (window.showToast) {
+                        window.showToast({ icon: '⚠️', title: 'LinkedIn Assistant', message: 'LinkedIn Sharing Assistant is not fully loaded yet.' });
+                    }
+                }
+            });
+        }
         
         winEl.querySelector('#fe-detail-delete').onclick = () => {
             this.deleteItems([id]);
